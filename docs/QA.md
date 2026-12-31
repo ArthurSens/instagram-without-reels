@@ -35,3 +35,15 @@ Use uma conta de teste. Registre a versão do iOS, o idioma e o commit. Repita c
 - [ ] Em Mais opções, cancele a exclusão da sessão local e confira se a conta continua aberta. Depois confirme a exclusão e reinicie o app. A tela de login deve reaparecer e o histórico anterior deve ficar inacessível.
 
 Se passar um Reel, registre apenas a superfície afetada, a sequência de gestos e o formato do caminho, substituindo identificadores por exemplos fictícios. Remova parâmetros de consulta, nomes de conta, mensagens, cookies e dados de sessão dos relatos. Acrescente uma reprodução sintética à suíte antes de ajustar o filtro.
+
+## Diagnóstico de login no iPhone
+
+A compilação Debug tem **Mais opções → Diagnóstico de login**. Abrir o painel não inicia um login. A lista exibe até 12 transições em memória, por categoria fixa. A tela não mostra URLs, erros brutos nem conteúdo do site. O app descarta a lista ao encerrar o processo ou limpar a sessão. O WebKit continua com seu armazenamento normal de sessão. Não publique dados de conta nem capturas da verificação.
+
+1. Consulte a lista após o problema ocorrer no fluxo normal. Uma janela cancelada ou uma navegação bloqueada é uma pista. A ausência de eventos não exclui uma falha no próprio documento, em uma requisição de rede ou na chave de acesso.
+2. Para comparar, **Testar login sem filtro** abre a página de login oficial em outra WKWebView, dentro do mesmo armazenamento do app. Nenhum script ou ponte do Intervalo é injetado nessa janela. O teste permite uma janela secundária do próprio Instagram usando a configuração fornecida pelo WebKit e mantém o bloqueio de navegações para destinos externos. Não se trata de uma sessão do Safari.
+3. Se a página oferecer uma alternativa já configurada, use-a diretamente no Instagram. Não aprove uma solicitação sem conferir a correspondência do número. Se o fluxo entrar em loop, interrompa e consulte **Eventos**. Não repita tentativas em sequência.
+4. Só após confirmar o acesso pelo próprio site, toque em **Voltar ao Direct com esta sessão**. O botão apenas recarrega o Direct. Ele não comprova que houve autenticação.
+5. Se necessário, compare com a navegação normal no Safari do mesmo aparelho. O Safari usa outra sessão. Se só o Safari funcionar, a limitação pode ser da WebView. Se só a janela de teste funcionar, a diferença pode ser a rota inicial, a ausência do script ou o suporte a janelas secundárias. Nenhum desses resultados, sozinho, prova uma causa.
+
+A Apple exige associação do domínio para [chaves de acesso em WKWebView](https://developer.apple.com/documentation/authenticationservices/supporting-passkeys). A [associação](https://developer.apple.com/documentation/xcode/supporting-associated-domains) depende também do operador do domínio. O painel não altera esse requisito. O teste WebKit usa uma tela genérica local e não reproduz o serviço de autenticação da Meta.

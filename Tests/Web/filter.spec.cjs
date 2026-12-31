@@ -215,3 +215,31 @@ test('only the selected post plays in the sheet and vertical paging is disabled'
   await expect(page.locator('#chosen')).toBeVisible();
   expect(await messages(page)).toEqual([]);
 });
+
+test('verification UI and alternative methods stay usable with the normal filter', async ({ page }) => {
+  await fixture(page, '/accounts/login/', `
+    <main>
+      <button id="start">Continuar</button>
+      <article id="approval" hidden>
+        <output aria-label="Confirmação">EXEMPLO</output>
+        <button id="change">Tentar outro método</button>
+      </article>
+    </main>
+  `);
+  await page.evaluate(() => {
+    document.querySelector('#start').onclick = () => {
+      history.pushState(null, '', '/challenge/example/');
+      document.querySelector('#approval').hidden = false;
+    };
+    document.querySelector('#change').onclick = () => {
+      history.replaceState(null, '', '/accounts/login/two_factor/');
+      document.querySelector('main').textContent = 'Métodos de confirmação';
+    };
+  });
+  await page.locator('#start').click();
+  await expect(page.locator('output')).toBeVisible();
+  await expect(page.locator('output')).toHaveText('EXEMPLO');
+  await page.locator('#change').click();
+  await expect(page.locator('main')).toHaveText('Métodos de confirmação');
+  expect(await messages(page)).toEqual([]);
+});

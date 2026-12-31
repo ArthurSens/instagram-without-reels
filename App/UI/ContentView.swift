@@ -6,6 +6,9 @@ struct ContentView: View {
     @StateObject private var model = BrowserModel()
     @State private var confirmExternalLink = false
     @State private var confirmClearSession = false
+    #if DEBUG
+    @State private var showLoginDiagnostics = false
+    #endif
 
     var body: some View {
         VStack(spacing: 0) {
@@ -29,6 +32,11 @@ struct ContentView: View {
         .sheet(item: $model.sharedReel) { reel in
             SharedReelSheet(reel: reel)
         }
+        #if DEBUG
+        .fullScreenCover(isPresented: $showLoginDiagnostics) {
+            LoginDiagnosticsView(model: model)
+        }
+        #endif
         .onChange(of: model.externalURL, initial: true) { _, url in
             confirmExternalLink = url != nil
         }
@@ -85,6 +93,11 @@ struct ContentView: View {
                 Button(action: model.reload) {
                     Label("Recarregar", systemImage: "arrow.clockwise")
                 }
+                #if DEBUG
+                Button { showLoginDiagnostics = true } label: {
+                    Label("Diagnóstico de login", systemImage: "stethoscope")
+                }
+                #endif
                 Divider()
                 Button(role: .destructive) {
                     confirmClearSession = true

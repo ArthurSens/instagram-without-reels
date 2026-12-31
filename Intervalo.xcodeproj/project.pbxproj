@@ -10,6 +10,7 @@
 		C21C2EB9A100000000000001 /* IntervaloApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C21C2EB9A200000000000001 /* IntervaloApp.swift */; };
 		C21C2EB9A100000000000002 /* BrowserModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C21C2EB9A200000000000002 /* BrowserModel.swift */; };
 		C21C2EB9A100000000000003 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C21C2EB9A200000000000003 /* ContentView.swift */; };
+		C21C2EB9A100000000000007 /* LoginDiagnosticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C21C2EB9A200000000000007 /* LoginDiagnosticsView.swift */; };
 		C21C2EB9A100000000000004 /* Filter.js in Resources */ = {isa = PBXBuildFile; fileRef = C21C2EB9A200000000000004 /* Filter.js */; };
 		C21C2EB9A100000000000005 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C21C2EB9A200000000000005 /* Assets.xcassets */; };
 		C21C2EB9A100000000000006 /* FocusCore in Frameworks */ = {isa = PBXBuildFile; productRef = C21C2EB9A700000000000002 /* FocusCore */; };
@@ -19,6 +20,7 @@
 		C21C2EB9A200000000000001 /* IntervaloApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntervaloApp.swift; sourceTree = "<group>"; };
 		C21C2EB9A200000000000002 /* BrowserModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserModel.swift; sourceTree = "<group>"; };
 		C21C2EB9A200000000000003 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		C21C2EB9A200000000000007 /* LoginDiagnosticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginDiagnosticsView.swift; sourceTree = "<group>"; };
 		C21C2EB9A200000000000004 /* Filter.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = Filter.js; sourceTree = "<group>"; };
 		C21C2EB9A200000000000005 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C21C2EB9A200000000000006 /* Intervalo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Intervalo.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -59,6 +61,7 @@
 			isa = PBXGroup;
 			children = (
 				C21C2EB9A200000000000003 /* ContentView.swift */,
+				C21C2EB9A200000000000007 /* LoginDiagnosticsView.swift */,
 			);
 			path = UI;
 			sourceTree = "<group>";
@@ -159,6 +162,7 @@
 				C21C2EB9A100000000000001 /* IntervaloApp.swift in Sources */,
 				C21C2EB9A100000000000002 /* BrowserModel.swift in Sources */,
 				C21C2EB9A100000000000003 /* ContentView.swift in Sources */,
+				C21C2EB9A100000000000007 /* LoginDiagnosticsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

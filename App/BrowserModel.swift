@@ -15,7 +15,7 @@ struct BrowserView: View {
     }
 }
 
-private struct WebSurface: UIViewRepresentable {
+struct WebSurface: UIViewRepresentable {
     let view: WKWebView
 
     func makeUIView(context: Context) -> WKWebView { view }
@@ -53,6 +53,10 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate {
     @Published private(set) var externalURL: URL?
     @Published var blockedNotice: String?
     @Published var sharedReel: SharedReel?
+    #if DEBUG
+    @Published var loginTrace = LoginTrace()
+    private var lastObservedPage: LoginEvent?
+    #endif
 
     private var observations: [NSKeyValueObservation] = []
     private var lastRequested = NavigationPolicy.inbox
@@ -113,6 +117,15 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate {
         canGoBack = previousPage != nil
         // SPA history changes do not always call the navigation delegate.
         if let url = view.url {
+            #if DEBUG
+            if NavigationPolicy.decision(for: url) == .allow {
+                let page = LoginEvent.page(url)
+                if lastObservedPage != page {
+                    lastObservedPage = page
+                    loginTrace.record(page)
+                }
+            }
+            #endif
             if NavigationPolicy.isReel(url) {
                 recoverFromReel()
             } else if NavigationPolicy.decision(for: url) == .allow {
@@ -152,6 +165,10 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate {
 
     func clearSession() {
         guard !isClearing else { return }
+        #if DEBUG
+        loginTrace = LoginTrace()
+        lastObservedPage = nil
+        #endif
         isClearing = true
         sharedReel = nil
         externalURL = nil
@@ -209,6 +226,9 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate {
         switch NavigationPolicy.decision(for: url) {
         case .allow:
             if navigationAction.targetFrame == nil {
+                #if DEBUG
+                loginTrace.record(tapped ? .popupAsLink : .popupCancelled)
+                #endif
                 if tapped { load(url) }
                 return .cancel
             }
@@ -232,12 +252,18 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate {
                 blockedNotice = "Redirecionamento bloqueado"
             }
         case .external:
+            #if DEBUG
+            if !tapped { loginTrace.record(.denied(url)) }
+            #endif
             if tapped && externalURL == nil {
                 externalURL = url
             } else if !tapped {
                 blockedNotice = "Redirecionamento externo bloqueado"
             }
         case .block:
+            #if DEBUG
+            loginTrace.record(.denied(url))
+            #endif
             if tapped { blockedNotice = "Este link não pode ser aberto aqui." }
         }
         return .cancel
@@ -251,6 +277,9 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate {
         }
         guard let url = navigationResponse.response.url,
               NavigationPolicy.decision(for: url) == .allow else {
+            #if DEBUG
+            if let url = navigationResponse.response.url { loginTrace.record(.denied(url)) }
+            #endif
             if let url = navigationResponse.response.url, NavigationPolicy.isReel(url) {
                 showReelNotice()
             } else {
@@ -276,12 +305,18 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate {
         if issue.domain == NSURLErrorDomain && issue.code == NSURLErrorCancelled { return }
         // WebKit also reports intentionally cancelled policy decisions as 102.
         if issue.domain == WKErrorDomain && issue.code == 102 { return }
+        #if DEBUG
+        loginTrace.record(.failed)
+        #endif
         isRecovering = false
         isLoading = false
         errorMessage = "Confira sua conexão e tente carregar o Instagram novamente."
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        #if DEBUG
+        loginTrace.record(.processEnded)
+        #endif
         isRecovering = false
         isLoading = false
         errorMessage = "O conteúdo foi interrompido. Recarregue para continuar."
