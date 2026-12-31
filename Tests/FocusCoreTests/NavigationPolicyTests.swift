@@ -108,3 +108,43 @@ final class NavigationPolicyTests: XCTestCase {
         }
     }
 }
+
+extension NavigationPolicyTests {
+    func testExplicitDirectSelectionOnly() throws {
+        let thread = try XCTUnwrap(URL(string: "https://www.instagram.com/direct/t/42/"))
+        let reel = try XCTUnwrap(URL(string: "https://instagram.com/ana/reel/AbC_9-/?igsh=secret"))
+        XCTAssertNil(SharedReel(from: thread, to: reel, activatedByUser: false))
+        for path in ["", "stories/ana/1", "direct/inbox/", "direct/t/", "ana/", "explore/"] {
+            let source = NavigationPolicy.home.appendingPathComponent(path)
+            XCTAssertNil(SharedReel(from: source, to: reel, activatedByUser: true))
+        }
+        let selection = try XCTUnwrap(SharedReel(from: thread, to: reel, activatedByUser: true))
+        XCTAssertEqual(selection.id.absoluteString, "https://www.instagram.com/reel/AbC_9-/")
+        XCTAssertEqual(NavigationPolicy.decision(for: reel), .blockReel)
+        for path in ["reels/", "reels/audio/", "ana/reels/", "reel/new/", "reel/abc_9-/", "p/other/"] {
+            XCTAssertNil(selection.resolving(NavigationPolicy.home.appendingPathComponent(path)))
+        }
+        for path in ["reels/", "ana/reels/", "reels/audio/", "p/AbC_9-/", "reel/AbC_9-/embed/"] {
+            XCTAssertNil(SharedReel(from: thread, to: NavigationPolicy.home.appendingPathComponent(path),
+                                    activatedByUser: true))
+        }
+        XCTAssertNotNil(selection.resolving(NavigationPolicy.home.appendingPathComponent("p/AbC_9-/")))
+        XCTAssertNotNil(selection.resolving(NavigationPolicy.home.appendingPathComponent("reels/AbC_9-/")))
+        let foreign = try XCTUnwrap(URL(string: "https://example.org/reel/AbC_9-/"))
+        XCTAssertNil(selection.resolving(foreign))
+        XCTAssertNil(SharedReel(from: thread, to: foreign, activatedByUser: true))
+    }
+
+    func testDirectShareRedirectPinsFinalPost() throws {
+        let thread = NavigationPolicy.home.appendingPathComponent("direct/t/54/")
+        let link = try XCTUnwrap(URL(string: "https://l.instagram.com/?u=https%3A%2F%2Finstagram.com%2Fshare%2Freel%2FTOKEN%2F"))
+        let first = try XCTUnwrap(SharedReel(from: thread, to: link, activatedByUser: true))
+        XCTAssertEqual(first.id.absoluteString, "https://www.instagram.com/share/reel/TOKEN/")
+        let post = NavigationPolicy.home.appendingPathComponent("reel/actual/")
+        let pinned = try XCTUnwrap(first.resolving(post))
+        XCTAssertEqual(pinned.id, post)
+        XCTAssertNil(pinned.resolving(NavigationPolicy.home.appendingPathComponent("reel/next/")))
+        XCTAssertNil(pinned.resolving(first.id))
+        XCTAssertNil(first.resolving(NavigationPolicy.home))
+    }
+}

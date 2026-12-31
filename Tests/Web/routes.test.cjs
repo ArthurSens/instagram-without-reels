@@ -79,7 +79,7 @@ test('SPA route changes report one message per blocked visit', () => {
   assert.deepEqual(messages, ['blocked', 'blocked']);
 });
 
-test('shared Reel links prevent activation without navigating or sending their URL', () => {
+test('synthetic clicks and context menus cannot launch a shared Reel', () => {
   const { events, messages, Element } = simulate('/direct/t/42/');
   function activate(kind, href) {
     const target = Object.assign(new Element(), {
@@ -90,7 +90,7 @@ test('shared Reel links prevent activation without navigating or sending their U
     });
     const result = [];
     events[kind]({
-      target,
+      type: kind, isTrusted: false, target,
       preventDefault() { result.push('prevented'); },
       stopImmediatePropagation() { result.push('stopped'); }
     });

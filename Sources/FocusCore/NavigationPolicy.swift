@@ -81,3 +81,68 @@ public enum NavigationPolicy {
         }
     }
 }
+
+/// A single post selected in a Direct conversation. The main web view never
+/// receives an exception to the normal Reels policy.
+public struct SharedReel: Identifiable, Equatable, Sendable {
+    public let id: URL
+    private let code: String
+    private let isShareLink: Bool
+
+    public init?(from source: URL, to link: URL, activatedByUser: Bool) {
+        let path = source.path.split(separator: "/")
+        guard activatedByUser, NavigationPolicy.decision(for: source) == .allow,
+              path.count >= 3, path[0] == "direct", path[1] == "t",
+              let destination = Self.unwrap(link),
+              let post = Self.post(destination, allowPhotoAlias: false) else { return nil }
+        self = post
+    }
+
+    private init(url: URL, code: String, share: Bool) {
+        self.id = url
+        self.code = code
+        self.isShareLink = share
+    }
+
+    private static func unwrap(_ link: URL) -> URL? {
+        guard NavigationPolicy.isReel(link) else { return nil }
+        var target = link
+        for _ in 0..<2 {
+            guard let host = target.host?.lowercased(),
+                  ["l.instagram.com", "lm.instagram.com"].contains(host) else { break }
+            guard let value = URLComponents(url: target, resolvingAgainstBaseURL: false)?
+                    .queryItems?.first(where: { $0.name == "u" })?.value,
+                  let next = URL(string: value) else { return nil }
+            target = next
+        }
+        return target
+    }
+
+    private static func post(_ url: URL, allowPhotoAlias: Bool) -> Self? {
+        let decision = NavigationPolicy.decision(for: url)
+        guard decision == .blockReel || (allowPhotoAlias && decision == .allow),
+              let host = url.host?.lowercased(),
+              ["instagram.com", "m.instagram.com", "www.instagram.com"].contains(host) else { return nil }
+        let parts = url.path.split(separator: "/")
+        guard parts.count == 2 || parts.count == 3 else { return nil }
+        let share = parts.count == 3 && parts[0] == "share"
+        let kind = parts[parts.count - 2].lowercased()
+        guard kind == "reel" || kind == "reels" || (allowPhotoAlias && kind == "p"),
+              let last = parts.last, last.count <= 128,
+              last.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "_" || $0 == "-") }),
+              !["audio", "topics", "create", "trending", "reels", "reel"].contains(last.lowercased())
+        else { return nil }
+        let path = share ? "share/reel/\(last)/" : "reel/\(last)/"
+        return Self(url: NavigationPolicy.home.appendingPathComponent(path),
+                    code: String(last), share: share)
+    }
+
+    /// A /share/reel/ token can redirect to a different shortcode once.
+    /// Pin the response to that post for the rest of the sheet's lifetime.
+    public func resolving(_ url: URL) -> Self? {
+        guard let next = Self.post(url, allowPhotoAlias: true) else { return nil }
+        if isShareLink && !next.isShareLink { return next }
+        guard next.code == code && next.isShareLink == isShareLink else { return nil }
+        return self
+    }
+}

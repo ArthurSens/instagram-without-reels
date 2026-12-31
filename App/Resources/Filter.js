@@ -17,32 +17,66 @@
     return parts;
   }
 
-  function linksToReel(raw, depth = 0) {
+  function reelTarget(raw, depth = 0) {
     if (!raw) return false;
     try {
       const url = new URL(raw, document.baseURI);
       if (shimHosts.has(url.hostname)) {
-        return depth < 2 && linksToReel(url.searchParams.get("u"), depth + 1);
+        return depth < 2 && reelTarget(url.searchParams.get("u"), depth + 1);
       }
       if (!appHosts.has(url.hostname)) return false;
       const [first, second] = partsOf(url);
-      return isReel(first) || (!reserved.has(first) && isReel(second));
+      return isReel(first) || (!reserved.has(first) && isReel(second)) ? url : null;
     } catch {
       return false;
     }
   }
 
+  const linksToReel = raw => Boolean(reelTarget(raw));
+
+  // Only the dedicated WKWebView sets this constant, in its isolated world.
+  // The native delegate pins the URL. Stop vertical paging and secondary
+  // players here too, including in-page transitions without a network load.
+  if (typeof intervaloSinglePost !== "undefined" && intervaloSinglePost) {
+    const cancel = event => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+    for (const name of ["wheel", "touchmove"]) {
+      window.addEventListener(name, cancel, { capture: true, passive: false });
+    }
+    window.addEventListener("keydown", event => {
+      if (["PageDown", "PageUp", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) cancel(event);
+    }, true);
+    window.addEventListener("click", event => {
+      if (event.target instanceof Element && event.target.closest("a[href]")) cancel(event);
+    }, true);
+    let player;
+    document.addEventListener("play", event => {
+      const video = event.target;
+      if (!(video instanceof HTMLVideoElement)) return;
+      const post = video.closest("article");
+      const code = location.pathname.split("/").filter(Boolean).at(-1);
+      // Audio, profile and comment links need not refer to the playing post.
+      const links = post ? Array.from(post.querySelectorAll("a[href]")) : [];
+      const permalink = links.find(link => link.querySelector("time")) ||
+        (links.length === 1 ? links[0] : null);
+      const otherPost = permalink && linksToReel(permalink.href) &&
+        /\/reels?\/[\w-]+\/?$/i.test(permalink.pathname) &&
+        permalink.pathname.split("/").filter(Boolean).at(-1) !== code;
+      if (otherPost || (player?.isConnected && player !== video)) video.pause();
+      else player = video;
+    }, true);
+    return;
+  }
+
   const notify = event => window.webkit?.messageHandlers?.intervalo?.postMessage(event);
   const hidden = "data-intervalo-hidden";
-  const shared = "data-intervalo-shared";
   const blocked = "data-intervalo-blocked";
   const style = document.createElement("style");
   style.textContent = [
     "[" + hidden + "] { display:none !important }",
-    "html[" + blocked + "] { visibility:hidden !important }",
-    "a[" + shared + "] > * { display:none !important }",
-    "a[" + shared + "] { display:inline-block !important; color:inherit !important; font-size:0 !important; height:auto !important; background-image:none !important }",
-    "a[" + shared + "]::before { content:'Reel bloqueado'; font:500 14px system-ui; padding:8px; display:block }"
+    "html[" + blocked + "] { visibility:hidden !important }"
   ].join("\n");
 
   let currentPath;
@@ -68,7 +102,7 @@
 
   // Restrict label heuristics to controls. Never examine conversation text.
   const control = 'button,[role="button"],[role="tab"],[role="link"],a[href]';
-  const candidate = 'a[href],[aria-label],[' + shared + '],[' + hidden + ']';
+  const candidate = 'a[href],[aria-label],[' + hidden + ']';
   function markedControl(node) {
     if (!node.matches(control)) return false;
     const isLabel = label => /^(reels?|vídeos? do reels|watch reels|ver reels)$/i.test(label?.trim());
@@ -78,30 +112,24 @@
     );
   }
 
-  const previousLabels = new WeakMap();
+  // Keep real message previews and their original accessible labels. Only a
+  // direct tap on a post link can open the native single-post sheet.
+  function messageLink(node) {
+    if (!/^\/direct\/t\/[^/]+(?:\/|$)/i.test(location.pathname) ||
+        !node.matches("a[href]") || node.closest('nav,[role="navigation"]')) return false;
+    const url = reelTarget(node.getAttribute("href"));
+    if (!url) return false;
+    const parts = partsOf(url);
+    return (parts.length === 2 || parts.length === 3) && isReel(parts.at(-2)) &&
+      !["reels", "reel", "audio", "create", "topics", "trending"].includes(parts.at(-1));
+  }
+
   function filterLink(node) {
     const link = node.matches("a") && linksToReel(node.getAttribute("href"));
-    const preview = link && inDirect && !node.closest('nav,[role="navigation"]') &&
-      !/^\/reels?\/?$/i.test(node.pathname);
-    node.toggleAttribute(shared, Boolean(preview));
-    node.toggleAttribute(hidden, !preview && (link || markedControl(node)));
-    // Give VoiceOver the same explanation as the visible placeholder. React
-    // sometimes reuses the same link element for a different message.
-    if (preview) {
-      const label = node.getAttribute("aria-label");
-      if (label !== "Reel bloqueado") {
-        previousLabels.set(node, label);
-        node.setAttribute("aria-label", "Reel bloqueado");
-      }
-    } else if (previousLabels.has(node)) {
-      if (node.getAttribute("aria-label") === "Reel bloqueado") {
-        const original = previousLabels.get(node);
-        if (original === null) node.removeAttribute("aria-label");
-        else node.setAttribute("aria-label", original);
-      }
-      previousLabels.delete(node);
-    }
-    if (preview || link) node.querySelectorAll("video").forEach(video => video.pause());
+    const anchor = node.closest("a[href]");
+    const hide = (link || markedControl(node)) && !(anchor && messageLink(anchor));
+    node.toggleAttribute(hidden, hide);
+    if (hide) node.querySelectorAll("video").forEach(video => video.pause());
   }
 
   function filterPost(post) {
@@ -126,7 +154,7 @@
     const controls = new Set();
     const posts = new Set();
     const add = node => {
-      const target = node.closest(control + ",[" + shared + "],[" + hidden + "]");
+      const target = node.closest(control + ",[" + hidden + "]");
       if (target && !target.matches("article")) controls.add(target);
       const article = node.closest("article");
       if (article) posts.add(article);
@@ -159,7 +187,14 @@
   });
 
   function guardLink(event) {
-    const el = event.target instanceof Element ? event.target.closest(control) : null;
+    const anchor = event.target instanceof Element ? event.target.closest("a[href]") : null;
+    if (event.type === "click" && event.isTrusted && anchor && messageLink(anchor)) {
+      // Suppress in-page routing but keep the default link activation. WebKit
+      // passes the destination to the native navigation delegate, not the bridge.
+      event.stopImmediatePropagation();
+      return;
+    }
+    const el = anchor || (event.target instanceof Element ? event.target.closest(control) : null);
     if (!el || (!linksToReel(el.getAttribute("href")) && !markedControl(el))) return;
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -172,7 +207,7 @@
   document.addEventListener("play", event => {
     const video = event.target;
     if (!(video instanceof HTMLVideoElement)) return;
-    if (linksToReel(location.href) || video.closest("[" + hidden + "],[" + shared + "]")) {
+    if (linksToReel(location.href) || video.closest("[" + hidden + "]")) {
       video.pause();
     }
   }, true);

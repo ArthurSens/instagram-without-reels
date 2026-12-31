@@ -26,6 +26,9 @@ struct ContentView: View {
                     }
                 }
         }
+        .sheet(item: $model.sharedReel) { reel in
+            SharedReelSheet(reel: reel)
+        }
         .onChange(of: model.externalURL, initial: true) { _, url in
             confirmExternalLink = url != nil
         }

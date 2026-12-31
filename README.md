@@ -22,8 +22,8 @@ O projeto usa um pacote Swift local. Não há servidor ou chave de API para conf
 
 - A casa abre o início, onde ficam os Stories. Os balões voltam às conversas.
 - Em **Mais opções** ficam a busca, a recarga e a ação de apagar a sessão local. Apagar a sessão descarta também o histórico dessa janela.
-- Links e publicações identificados como Reels ficam ocultos. Em uma conversa, o app tenta substituir o cartão por **Reel bloqueado** e impede que o link abra o visualizador.
-- O filtro mantém vídeos comuns e Stories. Um vídeo sem rota ou marcação identificável pode escapar. Uma mudança no site também pode causar bloqueios indevidos. O app não oferece notificações push próprias.
+- Em uma conversa do Direct, toque na prévia de um Reel para abrir só o vídeo compartilhado. Use **Fechar** para voltar à conversa. O visualizador limita a navegação àquele vídeo. A aba Reels e as sugestões identificadas como Reels no feed continuam ocultas.
+- O filtro mantém vídeos comuns e Stories. O visualizador depende de um link identificável na mensagem e do acesso da conta à publicação. Um vídeo sem rota ou marcação identificável pode escapar. Uma mudança no site também pode causar bloqueios indevidos. O app não oferece notificações push próprias.
 
 ## Implementação e privacidade
 

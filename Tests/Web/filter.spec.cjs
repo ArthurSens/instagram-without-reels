@@ -7,7 +7,7 @@ const origin = 'https://www.instagram.com';
 
 test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
 
-async function fixture(page, pathname, markup) {
+async function fixture(page, pathname, markup, viewer = false) {
   const url = origin + pathname;
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -31,6 +31,7 @@ async function fixture(page, pathname, markup) {
         postMessage: value => window.eventsReceived.push(value)
       } } }
     });
+    ${viewer ? 'const intervaloSinglePost = true;' : ''}
     ${source}
   ` });
   await page.goto(url);
@@ -79,7 +80,7 @@ test('scroll insertion and recycled articles reapply and remove filtering', asyn
   await expect(article).toBeHidden();
 });
 
-test('a Reel shared in Direct is replaced by a label and cannot open', async ({ page }) => {
+test('a Direct preview remains visible and activates the link through WebKit', async ({ page }) => {
   await fixture(page, '/direct/t/42/', `
     <nav><a href="/reels/">Reels</a></nav>
     <article>
@@ -92,12 +93,18 @@ test('a Reel shared in Direct is replaced by a label and cannot open', async ({ 
   await expect(page.locator('nav a')).toBeHidden();
   await expect(page.locator('article p')).toBeVisible();
   await expect(page.locator('#ordinary')).toBeVisible();
-  await expect(page.locator('#share span')).toBeHidden();
+  await expect(page.locator('#share span')).toBeVisible();
   const share = page.locator('#share');
   await expect(share).toBeVisible();
-  expect(await share.evaluate(node => getComputedStyle(node, '::before').content)).toContain('Reel bloqueado');
+  await expect(share).toHaveAccessibleName('Prévia');
+  // Substitute a 204 for the native delegate cancelling the navigation and
+  // opening the sheet. No traffic reaches Instagram.
+  await page.route(origin + '/reel/ID/', route => route.fulfill({ status: 204 }));
+  await share.evaluate(a => a.addEventListener('click', e => e.preventDefault()));
+  const request = page.waitForRequest(origin + '/reel/ID/', { timeout: 5000 });
   await share.click();
-  expect(await messages(page)).toEqual(['attempt']);
+  expect((await request).isNavigationRequest()).toBe(true);
+  expect(await messages(page)).toEqual([]);
   await expect(page).toHaveURL(origin + '/direct/t/42/');
   await page.locator('textarea').fill('Reels');
   await expect(page.locator('textarea')).toHaveValue('Reels');
@@ -161,12 +168,50 @@ test('late playback is stopped for a filtered clip and left alone on an ordinary
   expect(paused).toEqual(['clip']);
 });
 
-test('VoiceOver label and link visibility recover when a message is recycled', async ({ page }) => {
+test('message accessibility survives link recycling and switching out of Direct', async ({ page }) => {
   await fixture(page, '/direct/t/42/', '<a aria-label="Mídia" href="/reel/ID/">Mensagem</a>');
   const item = page.locator('a');
-  await expect(item).toHaveAccessibleName('Reel bloqueado');
+  await expect(item).toHaveAccessibleName('Mídia');
+  await page.evaluate(() => history.pushState(null, '', '/'));
+  await expect(item).toBeHidden();
+  await page.evaluate(() => history.pushState(null, '', '/direct/t/42/'));
+  await expect(item).toBeVisible();
   await item.evaluate(a => a.href = '/p/PHOTO/');
   await expect(item).toHaveAccessibleName('Mídia');
   await expect(item).toBeVisible();
+  expect(await messages(page)).toEqual([]);
+});
+
+test('a message link via the Instagram redirector stays distinct from the Reels tab', async ({ page }) => {
+  await fixture(page, '/direct/t/42/', `
+    <nav><a id="nav" href="/reel/navPost/">Reels</a></nav>
+    <a id="tab" href="/reels/">Reels</a>
+    <a id="profileTab" href="/ana/reels/">Perfil</a>
+    <a id="forwarded" href="https://l.instagram.com/?u=https%3A%2F%2Finstagram.com%2Freel%2Fabc%2F">
+      <span role="button" aria-label="Reel">Abrir vídeo</span>
+    </a>`);
+  await expect(page.locator('#forwarded span')).toBeVisible();
+  for (const id of ['nav', 'tab', 'profileTab']) await expect(page.locator('#' + id)).toBeHidden();
+  await page.locator('#forwarded').evaluate(node => node.click());
+  expect(await messages(page)).toEqual(['attempt']);
+});
+
+test('only the selected post plays in the sheet and vertical paging is disabled', async ({ page }) => {
+  await fixture(page, '/reel/ID/', `
+    <article><a href="/reel/ID/">Reel recebido</a><video id="chosen"></video></article>
+    <article><a href="/reel/next/">Próximo</a><video id="next"></video></article>`, true);
+  const result = await page.evaluate(() => {
+    const paused = [];
+    for (const id of ['next', 'chosen']) {
+      const v = document.getElementById(id);
+      v.pause = () => paused.push(id);
+      v.dispatchEvent(new Event('play'));
+    }
+    const paging = ['wheel', 'touchmove'].map(type =>
+      window.dispatchEvent(new Event(type, { cancelable: true })));
+    return { paused, paging };
+  });
+  expect(result).toEqual({ paused: ['next'], paging: [false, false] });
+  await expect(page.locator('#chosen')).toBeVisible();
   expect(await messages(page)).toEqual([]);
 });

@@ -52,6 +52,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate {
     @Published private(set) var errorMessage: String?
     @Published private(set) var externalURL: URL?
     @Published var blockedNotice: String?
+    @Published var sharedReel: SharedReel?
 
     private var observations: [NSKeyValueObservation] = []
     private var lastRequested = NavigationPolicy.inbox
@@ -152,6 +153,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate {
     func clearSession() {
         guard !isClearing else { return }
         isClearing = true
+        sharedReel = nil
         externalURL = nil
         blockedNotice = nil
         errorMessage = nil
@@ -214,7 +216,13 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate {
             if navigationAction.request.httpMethod == "GET" { lastRequested = url }
             return .allow
         case .blockReel:
-            showReelNotice()
+            if navigationAction.sourceFrame.isMainFrame, let source = webView.url,
+               let reel = SharedReel(from: source, to: url, activatedByUser: tapped) {
+                blockedNotice = nil
+                sharedReel = reel
+            } else {
+                showReelNotice()
+            }
         case .redirected(let target):
             if tapped && NavigationPolicy.decision(for: target) == .allow {
                 load(target)
@@ -277,5 +285,141 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate {
         isRecovering = false
         isLoading = false
         errorMessage = "O conteúdo foi interrompido. Recarregue para continuar."
+    }
+}
+
+/// A separate sheet preserves the conversation and its scroll position.
+/// No exception is added to the main browser's history or route policy.
+@MainActor
+struct SharedReelSheet: View {
+    let reel: SharedReel
+    @Environment(\.dismiss) private var dismiss
+    @State private var failed = false
+    @State private var loading = true
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                if failed {
+                    ContentUnavailableView("Reel indisponível", systemImage: "film",
+                        description: Text("Não foi possível abrir este vídeo do Instagram."))
+                } else {
+                    SinglePostView(reel: reel, loading: $loading, failed: $failed)
+                    if loading { ProgressView("Abrindo vídeo…") }
+                }
+            }
+            .navigationTitle("Reel da conversa")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Fechar") { dismiss() }
+                }
+            }
+        }
+    }
+}
+
+@MainActor
+private struct SinglePostView: UIViewRepresentable {
+    let reel: SharedReel
+    @Binding var loading: Bool
+    @Binding var failed: Bool
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> WKWebView {
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = .default()
+        config.allowsInlineMediaPlayback = true
+        config.preferences.javaScriptCanOpenWindowsAutomatically = false
+        let view = WKWebView(frame: .zero, configuration: config)
+        guard let file = Bundle.main.url(forResource: "Filter", withExtension: "js"),
+              let source = try? String(contentsOf: file, encoding: .utf8), !source.isEmpty else {
+            Task { @MainActor in failed = true }
+            return view
+        }
+        view.configuration.userContentController.addUserScript(WKUserScript(
+            source: "const intervaloSinglePost = true;\n" + source,
+            injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .world(name: "Intervalo")
+        ))
+        view.navigationDelegate = context.coordinator
+        view.allowsLinkPreview = false
+        view.scrollView.isScrollEnabled = false
+        context.coordinator.observeURL(view)
+        view.load(URLRequest(url: reel.id))
+        return view
+    }
+
+    func updateUIView(_ uiView: WKWebView, context: Context) {}
+
+    static func dismantleUIView(_ view: WKWebView, coordinator: Coordinator) {
+        coordinator.observation = nil
+        view.navigationDelegate = nil
+        view.stopLoading()
+        view.pauseAllMediaPlayback(completionHandler: nil)
+    }
+
+    @MainActor
+    final class Coordinator: NSObject, WKNavigationDelegate {
+        let parent: SinglePostView
+        var pinned: SharedReel
+        var observation: NSKeyValueObservation?
+
+        init(_ parent: SinglePostView) {
+            self.parent = parent
+            self.pinned = parent.reel
+        }
+
+        func observeURL(_ view: WKWebView) {
+            observation = view.observe(\.url, options: [.new]) { [weak self] webView, _ in
+                Task { @MainActor [weak self, weak webView] in
+                    guard let self, let view = webView, let url = view.url else { return }
+                    if let next = self.pinned.resolving(url) {
+                        self.pinned = next
+                    } else {
+                        view.pauseAllMediaPlayback(completionHandler: nil)
+                        self.parent.failed = true
+                    }
+                }
+            }
+        }
+
+        func webView(_ webView: WKWebView,
+                     decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
+            guard let url = action.request.url, let frame = action.targetFrame else { return .cancel }
+            if !frame.isMainFrame { return NavigationPolicy.isReel(url) ? .cancel : .allow }
+            guard pinned.resolving(url) != nil else {
+                if parent.loading { parent.failed = true }
+                return .cancel
+            }
+            return .allow
+        }
+
+        func webView(_ webView: WKWebView,
+                     decidePolicyFor response: WKNavigationResponse) async -> WKNavigationResponsePolicy {
+            guard let url = response.response.url else { return .cancel }
+            if !response.isForMainFrame { return NavigationPolicy.isReel(url) ? .cancel : .allow }
+            guard let target = pinned.resolving(url) else {
+                parent.failed = true
+                return .cancel
+            }
+            pinned = target
+            return .allow
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            parent.loading = false
+        }
+
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!,
+                     withError error: Error) {
+            if (error as NSError).code != NSURLErrorCancelled { parent.failed = true }
+        }
+
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+            if (error as NSError).code != NSURLErrorCancelled { parent.failed = true }
+        }
+
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { parent.failed = true }
     }
 }
