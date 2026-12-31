@@ -160,3 +160,13 @@ test('late playback is stopped for a filtered clip and left alone on an ordinary
   });
   expect(paused).toEqual(['clip']);
 });
+
+test('VoiceOver label and link visibility recover when a message is recycled', async ({ page }) => {
+  await fixture(page, '/direct/t/42/', '<a aria-label="Mídia" href="/reel/ID/">Mensagem</a>');
+  const item = page.locator('a');
+  await expect(item).toHaveAccessibleName('Reel bloqueado');
+  await item.evaluate(a => a.href = '/p/PHOTO/');
+  await expect(item).toHaveAccessibleName('Mídia');
+  await expect(item).toBeVisible();
+  expect(await messages(page)).toEqual([]);
+});

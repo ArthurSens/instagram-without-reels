@@ -2,7 +2,7 @@ name: Intervalo
 on:
   pull_request:
   push:
-    branches: [main, 'ios/**']
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -13,8 +13,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  routes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - run: swift test
   iphone:
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v6
@@ -26,6 +32,20 @@ jobs:
             -configuration Debug -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/Intervalo" CODE_SIGNING_ALLOWED=NO build
           test -s "$RUNNER_TEMP/Intervalo/Build/Products/Debug-iphonesimulator/Intervalo.app/Filter.js"
+      - name: Launch Intervalo on an iPhone simulator
+        run: |
+          device=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for runtime in reversed(list(devices)) if "iOS-" in runtime
+                     for d in devices[runtime] if d["name"].startswith("iPhone")))
+          ')
+          xcrun simctl bootstatus "$device" -b
+          app="$RUNNER_TEMP/Intervalo/Build/Products/Debug-iphonesimulator/Intervalo.app"
+          xcrun simctl install "$device" "$app"
+          xcrun simctl launch "$device" dev.intervalo.social
+          sleep 6
+          xcrun simctl terminate "$device" dev.intervalo.social
   webkit:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

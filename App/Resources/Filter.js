@@ -78,12 +78,29 @@
     );
   }
 
+  const previousLabels = new WeakMap();
   function filterLink(node) {
     const link = node.matches("a") && linksToReel(node.getAttribute("href"));
     const preview = link && inDirect && !node.closest('nav,[role="navigation"]') &&
       !/^\/reels?\/?$/i.test(node.pathname);
     node.toggleAttribute(shared, Boolean(preview));
     node.toggleAttribute(hidden, !preview && (link || markedControl(node)));
+    // Give VoiceOver the same explanation as the visible placeholder. React
+    // sometimes reuses the same link element for a different message.
+    if (preview) {
+      const label = node.getAttribute("aria-label");
+      if (label !== "Reel bloqueado") {
+        previousLabels.set(node, label);
+        node.setAttribute("aria-label", "Reel bloqueado");
+      }
+    } else if (previousLabels.has(node)) {
+      if (node.getAttribute("aria-label") === "Reel bloqueado") {
+        const original = previousLabels.get(node);
+        if (original === null) node.removeAttribute("aria-label");
+        else node.setAttribute("aria-label", original);
+      }
+      previousLabels.delete(node);
+    }
     if (preview || link) node.querySelectorAll("video").forEach(video => video.pause());
   }
 
