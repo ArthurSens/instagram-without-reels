@@ -19,7 +19,7 @@ async function fixture(page, pathname, markup) {
     }
     return route.fulfill({
       contentType: 'text/html; charset=utf-8',
-      body: '<!doctype html><html><head></head><body>' + markup + '</body></html>'
+      body: '<!doctype html><html><head><meta charset="utf-8"></head><body>' + markup + '</body></html>'
     });
   });
 
