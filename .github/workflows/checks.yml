@@ -1,0 +1,42 @@
+name: Intervalo
+on:
+  pull_request:
+  push:
+    branches: [main, 'ios/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iphone:
+    runs-on: macos-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify the route policy
+        run: swift test
+      - name: Compile for iPhone Simulator
+        run: |
+          xcodebuild -project Intervalo.xcodeproj -scheme Intervalo \
+            -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/Intervalo" CODE_SIGNING_ALLOWED=NO build
+          test -s "$RUNNER_TEMP/Intervalo/Build/Products/Debug-iphonesimulator/Intervalo.app/Filter.js"
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: Tests/Web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts --no-package-lock
+      - run: npx playwright install --with-deps webkit
+      - run: npm test
