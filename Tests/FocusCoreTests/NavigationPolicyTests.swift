@@ -14,6 +14,7 @@ final class NavigationPolicyTests: XCTestCase {
         try expect(.blockReel, [
             "https://instagram.com/reels",
             "https://www.instagram.com/reel/Abc123/?igsh=123",
+            "https://www.instagram.com/reel/Abc123/embed/",
             "https://www.instagram.com/reels/audio/456/",
             "https://m.instagram.com/alice/reels/",
             "https://www.instagram.com/alice/reel/Abc/",
@@ -82,7 +83,18 @@ final class NavigationPolicyTests: XCTestCase {
             "https://lm.instagram.com/?u=javascript%3Avoid%280%29",
             "https://l.instagram.com/?u=https://l.instagram.com/?u=https://l.instagram.com/?u=https://example.org/"
         ])
-        try expect(.external, ["https://l.instagram.com/?u=https%3A%2F%2Fexample.org%2F"])
+    }
+
+    func testRedirectsPreserveTheActualDestination() throws {
+        let photo = try XCTUnwrap(URL(string: "https://www.instagram.com/p/X/"))
+        try expect(.redirected(photo), [
+            "https://l.instagram.com/?u=https%3A%2F%2Fwww.instagram.com%2Fp%2FX%2F",
+            "https://lm.instagram.com/?u=https%3A%2F%2Fl.instagram.com%2F%3Fu%3Dhttps%253A%252F%252Fwww.instagram.com%252Fp%252FX%252F"
+        ])
+        XCTAssertEqual(NavigationPolicy.decision(for: photo), .allow)
+        let site = try XCTUnwrap(URL(string: "https://example.org/"))
+        try expect(.redirected(site), ["https://l.instagram.com/?u=https%3A%2F%2Fexample.org%2F"])
+        XCTAssertEqual(NavigationPolicy.decision(for: site), .external)
     }
 
     private func expect(

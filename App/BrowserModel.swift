@@ -32,7 +32,7 @@ private final class FilterBridge: NSObject, WKScriptMessageHandler {
         guard message.frameInfo.isMainFrame, let view = message.webView,
               let owner, view === owner.webView,
               let url = message.frameInfo.request.url,
-              [.allow, .blockReel].contains(NavigationPolicy.decision(for: url)),
+              [NavigationDecision.allow, .blockReel].contains(NavigationPolicy.decision(for: url)),
               let event = message.body as? String else { return }
 
         switch event {
@@ -198,9 +198,11 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate {
     func webView(_ webView: WKWebView,
                  decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
         guard webView === self.webView else { return .cancel }
-        // Leave embedded challenges and other subframes to WebKit.
-        if navigationAction.targetFrame?.isMainFrame == false { return .allow }
         guard let url = navigationAction.request.url else { return .cancel }
+        // Permit embedded login challenges, but never an embedded Reel.
+        if navigationAction.targetFrame?.isMainFrame == false {
+            return NavigationPolicy.isReel(url) ? .cancel : .allow
+        }
         let tapped = navigationAction.navigationType == .linkActivated
         switch NavigationPolicy.decision(for: url) {
         case .allow:
@@ -213,9 +215,17 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate {
             return .allow
         case .blockReel:
             showReelNotice()
+        case .redirected(let target):
+            if tapped && NavigationPolicy.decision(for: target) == .allow {
+                load(target)
+            } else if tapped && externalURL == nil && NavigationPolicy.decision(for: target) == .external {
+                externalURL = target
+            } else if !tapped {
+                blockedNotice = "Redirecionamento bloqueado"
+            }
         case .external:
             if tapped && externalURL == nil {
-                externalURL = externalDestination(url)
+                externalURL = url
             } else if !tapped {
                 blockedNotice = "Redirecionamento externo bloqueado"
             }
@@ -225,22 +235,12 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate {
         return .cancel
     }
 
-    private func externalDestination(_ source: URL) -> URL? {
-        var destination = source
-        for _ in 0..<2 {
-            guard let host = destination.host?.lowercased(),
-                  ["l.instagram.com", "lm.instagram.com"].contains(host) else { break }
-            guard let parts = URLComponents(url: destination, resolvingAgainstBaseURL: false),
-                  let value = parts.queryItems?.first(where: { $0.name == "u" })?.value,
-                  let target = URL(string: value) else { return nil }
-            destination = target
-        }
-        return NavigationPolicy.decision(for: destination) == .external ? destination : nil
-    }
-
     func webView(_ webView: WKWebView,
                  decidePolicyFor navigationResponse: WKNavigationResponse) async -> WKNavigationResponsePolicy {
-        guard navigationResponse.isForMainFrame else { return .allow }
+        if !navigationResponse.isForMainFrame {
+            if let url = navigationResponse.response.url, NavigationPolicy.isReel(url) { return .cancel }
+            return .allow
+        }
         guard let url = navigationResponse.response.url,
               NavigationPolicy.decision(for: url) == .allow else {
             if let url = navigationResponse.response.url, NavigationPolicy.isReel(url) {

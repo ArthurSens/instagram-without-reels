@@ -3,6 +3,8 @@ import Foundation
 public enum NavigationDecision: Equatable, Sendable {
     case allow
     case blockReel
+    /// Follow a validated Instagram link shim only after a user gesture.
+    case redirected(URL)
     /// May be offered to the system browser after an explicit user action.
     case external
     case block
@@ -46,10 +48,10 @@ public enum NavigationPolicy {
             guard redirectsLeft > 0,
                   let value = parts.queryItems?.first(where: { $0.name == "u" })?.value,
                   let target = URL(string: value) else { return .block }
-            switch classify(target, redirectsLeft: redirectsLeft - 1) {
-            case .blockReel: return .blockReel
-            case .block: return .block
-            case .allow, .external: return .external
+            let result = classify(target, redirectsLeft: redirectsLeft - 1)
+            switch result {
+            case .allow, .external: return .redirected(target)
+            case .blockReel, .block, .redirected: return result
             }
         }
 

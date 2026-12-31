@@ -29,7 +29,7 @@ Use uma conta de teste. Registre a versão do iOS, o idioma e o commit. Repita c
 - [ ] Abra Início, veja um Story em vídeo, avance, volte e responda. Verifique um Story com link para Reel. O link deve permanecer indisponível sem ocultar o próprio Story.
 - [ ] Role o feed e navegue por perfis e busca. Procure por cartões de Reels inseridos depois do carregamento inicial e por áudio em segundo plano. Fotos, carrosséis e publicações comuns devem continuar acessíveis.
 - [ ] Repita as transições entre Direct, perfis e feed. Teste voltar, restaurar o app do segundo plano e recarregar. Confirme que nenhuma tela fica oculta depois de um bloqueio.
-- [ ] Toque em um link externo, cancele a confirmação e confira se a conversa continua aberta. Na próxima tentativa, aceite e confira o destino no aplicativo escolhido pelo iOS.
+- [ ] Toque em um link externo, cancele a confirmação e confira se a conversa continua aberta. Na próxima tentativa, aceite e confira o destino no aplicativo escolhido pelo iOS. Confira se os links redirecionados pelo Instagram abrem uma foto dentro do app e um site externo apenas após confirmação.
 - [ ] Desative a rede durante um carregamento, reative-a e tente novamente. Confira se a página volta sem duplicar os controles.
 - [ ] Teste com VoiceOver, texto ampliado, modo escuro e teclado aberto. Confira os rótulos dos controles, o aviso de bloqueio e o foco após fechar alertas.
 - [ ] Em Mais opções, cancele a exclusão da sessão local e confira se a conta continua aberta. Depois confirme a exclusão e reinicie o app. A tela de login deve reaparecer e o histórico anterior deve ficar inacessível.
