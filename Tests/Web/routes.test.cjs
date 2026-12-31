@@ -30,7 +30,7 @@ function simulate(url) {
     setInterval(callback) { events.timer = callback; }
   };
   script.runInNewContext(context, { timeout: 1000 });
-  return { location, messages, events };
+  return { location, messages, events, Element: context.Element };
 }
 
 test('Reels opened directly, shared and in a profile', () => {
@@ -77,4 +77,30 @@ test('SPA route changes report one message per blocked visit', () => {
   location.pathname = '/reels/';
   events.popstate();
   assert.deepEqual(messages, ['blocked', 'blocked']);
+});
+
+test('shared Reel links prevent activation without navigating or sending their URL', () => {
+  const { events, messages, Element } = simulate('/direct/t/42/');
+  function activate(kind, href) {
+    const target = Object.assign(new Element(), {
+      closest() { return this; },
+      getAttribute(name) { return name === 'href' ? href : null; },
+      matches: () => true,
+      querySelectorAll: () => []
+    });
+    const result = [];
+    events[kind]({
+      target,
+      preventDefault() { result.push('prevented'); },
+      stopImmediatePropagation() { result.push('stopped'); }
+    });
+    return result;
+  }
+  for (const kind of ['click', 'auxclick', 'contextmenu']) {
+    const href = 'https://l.instagram.com/?u=https%3A%2F%2Finstagram.com%2Freel%2Fab%2F';
+    assert.deepEqual(activate(kind, href), ['prevented', 'stopped']);
+    assert.deepEqual(activate(kind, '/p/123/'), []);
+    assert.deepEqual(activate(kind, 'https://example.org/reel/abc/'), []);
+  }
+  assert.deepEqual(messages, ['attempt', 'attempt', 'attempt']);
 });

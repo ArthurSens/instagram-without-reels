@@ -17,7 +17,7 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Verify the route policy
         run: swift test
       - name: Compile for iPhone Simulator
@@ -27,14 +27,14 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/Intervalo" CODE_SIGNING_ALLOWED=NO build
           test -s "$RUNNER_TEMP/Intervalo/Build/Products/Debug-iphonesimulator/Intervalo.app/Filter.js"
   webkit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:
       run:
         working-directory: Tests/Web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - run: npm install --ignore-scripts --no-package-lock
