@@ -21,7 +21,7 @@ jobs:
       - run: swift test
   iphone:
     runs-on: macos-15-intel
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
       - name: Verify the route policy
@@ -47,6 +47,7 @@ jobs:
           print(next(d["udid"] for runtime in reversed(list(devices)) if "iOS-" in runtime
                      for d in devices[runtime] if d["name"].startswith("iPhone")))
           ')
+          trap 'xcrun simctl shutdown "$device" || true' EXIT
           xcrun simctl bootstatus "$device" -b
           app="$RUNNER_TEMP/Intervalo/Build/Products/Debug-iphonesimulator/Intervalo.app"
           xcrun simctl install "$device" "$app"
