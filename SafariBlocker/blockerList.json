@@ -30,7 +30,7 @@
     },
     "action": {
       "type": "css-display-none",
-      "selector": "a:is([href='/reels'],[href='/reels/'],[href^='/reels?'],[href^='/reels/?']), :is(nav,[role='navigation'],[role='tablist']) :is(button,[role='button'],[role='tab']):is([aria-label='Reels' i],:has(svg[aria-label='Reels' i]))"
+      "selector": "a:is([href='/reels' i],[href='/reels/' i],[href^='/reels?' i],[href^='/reels/?' i],[href^='/reels#' i],[href^='/reels/#' i],[href='https://www.instagram.com/reels/' i],[href='https://instagram.com/reels/' i],[href='https://m.instagram.com/reels/' i]), :is(nav,footer,[role='navigation'],[role='tablist']) :is(a:is([href^='/reels/' i],[href^='/reel/' i],[href^='https://www.instagram.com/reels/' i],[href^='https://instagram.com/reels/' i],[href^='https://m.instagram.com/reels/' i]),:is(a,button,[role='button'],[role='link'],[role='tab']):is(:is([aria-label='Reels' i],[aria-label='Reel' i],[aria-label='Ver Reels' i],[aria-label='Watch Reels' i],[title='Reels' i]),:has(svg:is([aria-label='Reels' i],[aria-label='Reel' i],[aria-label='Ver Reels' i],[aria-label='Watch Reels' i],[title='Reels' i]),[role='img']:is([aria-label='Reels' i],[aria-label='Reel' i],[aria-label='Ver Reels' i],[aria-label='Watch Reels' i],[title='Reels' i])))):not(:is(article,form,[role='log'],[role='dialog'],[role='grid'],[role='feed'],[role='alert'],[aria-live]) *), :is(div,section,ul):has(> a[href^='/explore'], > * a[href^='/explore']):has(> a[href^='/direct/'], > * a[href^='/direct/']) > :is(a:is([href^='/reels/' i],[href^='/reel/' i],[href^='https://www.instagram.com/reels/' i],[href^='https://instagram.com/reels/' i],[href^='https://m.instagram.com/reels/' i]),:is(a,button,[role='button'],[role='link'],[role='tab']):is(:is([aria-label='Reels' i],[aria-label='Reel' i],[aria-label='Ver Reels' i],[aria-label='Watch Reels' i],[title='Reels' i]),:has(svg:is([aria-label='Reels' i],[aria-label='Reel' i],[aria-label='Ver Reels' i],[aria-label='Watch Reels' i],[title='Reels' i]),[role='img']:is([aria-label='Reels' i],[aria-label='Reel' i],[aria-label='Ver Reels' i],[aria-label='Watch Reels' i],[title='Reels' i])))):not(:is(article,form,[role='log'],[role='dialog'],[role='grid'],[role='feed'],[role='alert'],[aria-live]) *), :is(div,section,ul):has(> a[href^='/explore'], > * a[href^='/explore']):has(> a[href^='/direct/'], > * a[href^='/direct/']) > :is(div,span,li) > :is(a:is([href^='/reels/' i],[href^='/reel/' i],[href^='https://www.instagram.com/reels/' i],[href^='https://instagram.com/reels/' i],[href^='https://m.instagram.com/reels/' i]),:is(a,button,[role='button'],[role='link'],[role='tab']):is(:is([aria-label='Reels' i],[aria-label='Reel' i],[aria-label='Ver Reels' i],[aria-label='Watch Reels' i],[title='Reels' i]),:has(svg:is([aria-label='Reels' i],[aria-label='Reel' i],[aria-label='Ver Reels' i],[aria-label='Watch Reels' i],[title='Reels' i]),[role='img']:is([aria-label='Reels' i],[aria-label='Reel' i],[aria-label='Ver Reels' i],[aria-label='Watch Reels' i],[title='Reels' i])))):not(:is(article,form,[role='log'],[role='dialog'],[role='grid'],[role='feed'],[role='alert'],[aria-live]) *), :is(a,button,[role='button'],[role='link'],[role='tab']):not([href]):is(:is([aria-label='Reels' i],[aria-label='Reel' i],[aria-label='Ver Reels' i],[aria-label='Watch Reels' i],[title='Reels' i]),:has(svg:is([aria-label='Reels' i],[aria-label='Reel' i],[aria-label='Ver Reels' i],[aria-label='Watch Reels' i],[title='Reels' i]),[role='img']:is([aria-label='Reels' i],[aria-label='Reel' i],[aria-label='Ver Reels' i],[aria-label='Watch Reels' i],[title='Reels' i]))):not(:is(article,form,[role='log'],[role='dialog'],[role='grid'],[role='feed'],[role='alert'],[aria-live]) *):not(li *,[role='listitem'] *)"
     }
   },
   {
@@ -42,7 +42,7 @@
     },
     "action": {
       "type": "css-display-none",
-      "selector": "a:is([href='/reels'],[href='/reels/'],[href^='/reels?'],[href^='/reels/?']), :is(nav,[role='navigation'],[role='tablist']) :is(button,[role='button'],[role='tab']):is([aria-label='Reels' i],:has(svg[aria-label='Reels' i]))"
+      "selector": "a:is([href='/reels' i],[href='/reels/' i],[href^='/reels?' i],[href^='/reels/?' i],[href^='/reels#' i],[href^='/reels/#' i],[href='https://www.instagram.com/reels/' i],[href='https://instagram.com/reels/' i],[href='https://m.instagram.com/reels/' i]), :is(nav,footer,[role='navigation'],[role='tablist']) :is(a:is([href^='/reels/' i],[href^='/reel/' i],[href^='https://www.instagram.com/reels/' i],[href^='https://instagram.com/reels/' i],[href^='https://m.instagram.com/reels/' i]),:is(a,button,[role='button'],[role='link'],[role='tab']):is(:is([aria-label='Reels' i],[aria-label='Reel' i],[aria-label='Ver Reels' i],[aria-label='Watch Reels' i],[title='Reels' i]),:has(svg:is([aria-label='Reels' i],[aria-label='Reel' i],[aria-label='Ver Reels' i],[aria-label='Watch Reels' i],[title='Reels' i]),[role='img']:is([aria-label='Reels' i],[aria-label='Reel' i],[aria-label='Ver Reels' i],[aria-label='Watch Reels' i],[title='Reels' i])))):not(:is(article,form,[role='log'],[role='dialog'],[role='grid'],[role='feed'],[role='alert'],[aria-live]) *), :is(div,section,ul):has(> a[href^='/explore'], > * a[href^='/explore']):has(> a[href^='/direct/'], > * a[href^='/direct/']) > :is(a:is([href^='/reels/' i],[href^='/reel/' i],[href^='https://www.instagram.com/reels/' i],[href^='https://instagram.com/reels/' i],[href^='https://m.instagram.com/reels/' i]),:is(a,button,[role='button'],[role='link'],[role='tab']):is(:is([aria-label='Reels' i],[aria-label='Reel' i],[aria-label='Ver Reels' i],[aria-label='Watch Reels' i],[title='Reels' i]),:has(svg:is([aria-label='Reels' i],[aria-label='Reel' i],[aria-label='Ver Reels' i],[aria-label='Watch Reels' i],[title='Reels' i]),[role='img']:is([aria-label='Reels' i],[aria-label='Reel' i],[aria-label='Ver Reels' i],[aria-label='Watch Reels' i],[title='Reels' i])))):not(:is(article,form,[role='log'],[role='dialog'],[role='grid'],[role='feed'],[role='alert'],[aria-live]) *), :is(div,section,ul):has(> a[href^='/explore'], > * a[href^='/explore']):has(> a[href^='/direct/'], > * a[href^='/direct/']) > :is(div,span,li) > :is(a:is([href^='/reels/' i],[href^='/reel/' i],[href^='https://www.instagram.com/reels/' i],[href^='https://instagram.com/reels/' i],[href^='https://m.instagram.com/reels/' i]),:is(a,button,[role='button'],[role='link'],[role='tab']):is(:is([aria-label='Reels' i],[aria-label='Reel' i],[aria-label='Ver Reels' i],[aria-label='Watch Reels' i],[title='Reels' i]),:has(svg:is([aria-label='Reels' i],[aria-label='Reel' i],[aria-label='Ver Reels' i],[aria-label='Watch Reels' i],[title='Reels' i]),[role='img']:is([aria-label='Reels' i],[aria-label='Reel' i],[aria-label='Ver Reels' i],[aria-label='Watch Reels' i],[title='Reels' i])))):not(:is(article,form,[role='log'],[role='dialog'],[role='grid'],[role='feed'],[role='alert'],[aria-live]) *), :is(a,button,[role='button'],[role='link'],[role='tab']):not([href]):is(:is([aria-label='Reels' i],[aria-label='Reel' i],[aria-label='Ver Reels' i],[aria-label='Watch Reels' i],[title='Reels' i]),:has(svg:is([aria-label='Reels' i],[aria-label='Reel' i],[aria-label='Ver Reels' i],[aria-label='Watch Reels' i],[title='Reels' i]),[role='img']:is([aria-label='Reels' i],[aria-label='Reel' i],[aria-label='Ver Reels' i],[aria-label='Watch Reels' i],[title='Reels' i]))):not(:is(article,form,[role='log'],[role='dialog'],[role='grid'],[role='feed'],[role='alert'],[aria-live]) *):not(li *,[role='listitem'] *)"
     }
   },
   {
@@ -67,6 +67,54 @@
     "action": {
       "type": "css-display-none",
       "selector": "article:not([role='dialog'] *,[role='log'] *,[role='grid'] *):has(a:is([href^='/reel/'],[href^='/reels/'],[href^='https://www.instagram.com/reel/'],[href^='https://instagram.com/reel/'],[href^='https://m.instagram.com/reel/']) time):not(:has(a[href*='/p/']))"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https://(www\\.)?instagram\\.com/",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "css-display-none",
+      "selector": ":is(header,nav,[role='banner'],[role='navigation'],[data-testid='open-in-app-banner']) :is(:is(button,[role='button'],[role='link'],a):is(:not([href]),[href='#']):is([aria-label='Abrir no app Instagram' i],[title='Abrir no app Instagram' i],[aria-label='Abrir no app do Instagram' i],[title='Abrir no app do Instagram' i],[aria-label='Abrir no aplicativo do Instagram' i],[title='Abrir no aplicativo do Instagram' i],[aria-label='Abrir no app' i],[title='Abrir no app' i],[aria-label='Open in app' i],[title='Open in app' i],[aria-label='Open in Instagram app' i],[title='Open in Instagram app' i],[aria-label='Open in the Instagram app' i],[title='Open in the Instagram app' i]),a:is([href='instagram://' i],[href='instagram://app' i],[href^='https://applink.instagram.com/' i],:is([href^='https://apps.apple.com/'],[href^='https://itunes.apple.com/']):is([href$='/id389801252'],[href*='/id389801252?'])):not([href*='/direct' i],[href*='/accounts/' i],[href*='/login' i],[href*='/challenge' i],[href*='/stories/' i],[href*='/notifications' i])):not(:is(article,form,[role='dialog'],[role='log'],[role='grid'],[role='feed'],[role='alert'],[role='status'],[aria-live]) *,[role='alert'],[role='status'],[aria-live],[type='submit'],[form])"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https://m\\.instagram\\.com/",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "css-display-none",
+      "selector": ":is(header,nav,[role='banner'],[role='navigation'],[data-testid='open-in-app-banner']) :is(:is(button,[role='button'],[role='link'],a):is(:not([href]),[href='#']):is([aria-label='Abrir no app Instagram' i],[title='Abrir no app Instagram' i],[aria-label='Abrir no app do Instagram' i],[title='Abrir no app do Instagram' i],[aria-label='Abrir no aplicativo do Instagram' i],[title='Abrir no aplicativo do Instagram' i],[aria-label='Abrir no app' i],[title='Abrir no app' i],[aria-label='Open in app' i],[title='Open in app' i],[aria-label='Open in Instagram app' i],[title='Open in Instagram app' i],[aria-label='Open in the Instagram app' i],[title='Open in the Instagram app' i]),a:is([href='instagram://' i],[href='instagram://app' i],[href^='https://applink.instagram.com/' i],:is([href^='https://apps.apple.com/'],[href^='https://itunes.apple.com/']):is([href$='/id389801252'],[href*='/id389801252?'])):not([href*='/direct' i],[href*='/accounts/' i],[href*='/login' i],[href*='/challenge' i],[href*='/stories/' i],[href*='/notifications' i])):not(:is(article,form,[role='dialog'],[role='log'],[role='grid'],[role='feed'],[role='alert'],[role='status'],[aria-live]) *,[role='alert'],[role='status'],[aria-live],[type='submit'],[form])"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https://(www\\.)?instagram\\.com/",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "css-display-none",
+      "selector": ":nth-child(2):is(:is([href^='/explore'],[aria-label='Pesquisar' i],[aria-label='Buscar' i],[aria-label='Search' i]),:has(:is([href^='/explore'],[aria-label='Pesquisar' i],[aria-label='Buscar' i],[aria-label='Search' i]))) + :nth-child(3):nth-last-child(3):has(svg):is(:has(+ :is([href^='/direct/'],[aria-label='Direct' i],[aria-label='Mensagens' i],[aria-label='Messages' i],[aria-label='Messenger' i])),:has(+ * :is([href^='/direct/'],[aria-label='Direct' i],[aria-label='Mensagens' i],[aria-label='Messages' i],[aria-label='Messenger' i]))):is(:is([href^='/reel/' i],[href^='/reels/' i],[href='/reels' i],[aria-label='Reels' i],[title='Reels' i]),:has(:is([href^='/reel/' i],[href^='/reels/' i],[href='/reels' i],[aria-label='Reels' i],[title='Reels' i])),:not([href],[aria-label],[title],:has([href],[aria-label],[title],img,input,textarea))):not(:is(article,form,[role='log'],[role='dialog'],[role='grid'],[role='feed'],[role='alert'],[aria-live]) *)"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https://m\\.instagram\\.com/",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "css-display-none",
+      "selector": ":nth-child(2):is(:is([href^='/explore'],[aria-label='Pesquisar' i],[aria-label='Buscar' i],[aria-label='Search' i]),:has(:is([href^='/explore'],[aria-label='Pesquisar' i],[aria-label='Buscar' i],[aria-label='Search' i]))) + :nth-child(3):nth-last-child(3):has(svg):is(:has(+ :is([href^='/direct/'],[aria-label='Direct' i],[aria-label='Mensagens' i],[aria-label='Messages' i],[aria-label='Messenger' i])),:has(+ * :is([href^='/direct/'],[aria-label='Direct' i],[aria-label='Mensagens' i],[aria-label='Messages' i],[aria-label='Messenger' i]))):is(:is([href^='/reel/' i],[href^='/reels/' i],[href='/reels' i],[aria-label='Reels' i],[title='Reels' i]),:has(:is([href^='/reel/' i],[href^='/reels/' i],[href='/reels' i],[aria-label='Reels' i],[title='Reels' i])),:not([href],[aria-label],[title],:has([href],[aria-label],[title],img,input,textarea))):not(:is(article,form,[role='log'],[role='dialog'],[role='grid'],[role='feed'],[role='alert'],[aria-live]) *)"
     }
   }
 ]

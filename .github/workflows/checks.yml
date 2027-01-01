@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
-      - name: Verify the route policy
+      - name: Test the launch behavior and compile the Safari rules
         run: swift test
       - name: Compile for iPhone Simulator
         run: |
@@ -33,13 +33,13 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/Intervalo" CODE_SIGNING_ALLOWED=NO build
           app="$RUNNER_TEMP/Intervalo/Build/Products/Debug-iphonesimulator/Intervalo.app"
           blocker="$app/PlugIns/SafariBlocker.appex"
-          test -s "$app/Filter.js"
+          test ! -e "$app/Filter.js"
           test -s "$blocker/SafariBlocker"
           cmp SafariBlocker/blockerList.json "$blocker/blockerList.json"
           app_id=$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")
           test "$(plutil -extract CFBundleIdentifier raw "$blocker/Info.plist")" = "$app_id.Reels"
           test "$(plutil -extract NSExtension.NSExtensionPointIdentifier raw "$blocker/Info.plist")" = "com.apple.Safari.content-blocker"
-      - name: Launch Intervalo on an iPhone simulator
+      - name: Launch twice without reinstalling on an iPhone simulator
         run: |
           device=$(xcrun simctl list devices available -j | python3 -c '
           import json, sys
@@ -51,9 +51,13 @@ jobs:
           xcrun simctl bootstatus "$device" -b
           app="$RUNNER_TEMP/Intervalo/Build/Products/Debug-iphonesimulator/Intervalo.app"
           xcrun simctl install "$device" "$app"
-          xcrun simctl launch "$device" dev.intervalo.social
-          sleep 6
-          xcrun simctl terminate "$device" dev.intervalo.social
+          app_id=$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")
+          for attempt in 1 2; do
+            echo "Launch $attempt"
+            xcrun simctl launch "$device" "$app_id"
+            sleep 6
+            xcrun simctl terminate "$device" "$app_id"
+          done
   webkit:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

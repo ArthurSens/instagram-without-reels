@@ -2,7 +2,7 @@
   "name": "intervalo-web-tests",
   "private": true,
   "scripts": {
-    "test": "node --test routes.test.cjs && playwright test filter.spec.cjs --browser=webkit --workers=1 --reporter=list"
+    "test": "playwright test safari-blocker.spec.cjs --browser=webkit --workers=1 --reporter=list"
   },
   "devDependencies": {
     "playwright": "1.57.0"
