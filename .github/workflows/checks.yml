@@ -1,0 +1,74 @@
+name: Intervalo
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  routes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - run: swift test
+  iphone:
+    runs-on: macos-15-intel
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - name: Test the launch behavior and compile the Safari rules
+        run: swift test
+      - name: Compile for iPhone Simulator
+        run: |
+          xcodebuild -project Intervalo.xcodeproj -scheme Intervalo \
+            -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/Intervalo" CODE_SIGNING_ALLOWED=NO build
+          app="$RUNNER_TEMP/Intervalo/Build/Products/Debug-iphonesimulator/Intervalo.app"
+          blocker="$app/PlugIns/SafariBlocker.appex"
+          test ! -e "$app/Filter.js"
+          test -s "$blocker/SafariBlocker"
+          cmp SafariBlocker/blockerList.json "$blocker/blockerList.json"
+          app_id=$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")
+          test "$(plutil -extract CFBundleIdentifier raw "$blocker/Info.plist")" = "$app_id.Reels"
+          test "$(plutil -extract NSExtension.NSExtensionPointIdentifier raw "$blocker/Info.plist")" = "com.apple.Safari.content-blocker"
+      - name: Launch twice without reinstalling on an iPhone simulator
+        run: |
+          device=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for runtime in reversed(list(devices)) if "iOS-" in runtime
+                     for d in devices[runtime] if d["name"].startswith("iPhone")))
+          ')
+          trap 'xcrun simctl shutdown "$device" || true' EXIT
+          xcrun simctl bootstatus "$device" -b
+          app="$RUNNER_TEMP/Intervalo/Build/Products/Debug-iphonesimulator/Intervalo.app"
+          xcrun simctl install "$device" "$app"
+          app_id=$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")
+          for attempt in 1 2; do
+            echo "Launch $attempt"
+            xcrun simctl launch "$device" "$app_id"
+            sleep 6
+            xcrun simctl terminate "$device" "$app_id"
+          done
+  webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: Tests/Web
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts --no-package-lock
+      - run: npx playwright install --with-deps webkit
+      - run: npm test
