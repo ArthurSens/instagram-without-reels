@@ -243,3 +243,6 @@ test('verification UI and alternative methods stay usable with the normal filter
   await expect(page.locator('main')).toHaveText('Métodos de confirmação');
   expect(await messages(page)).toEqual([]);
 });
+
+// The extension ships independently of Filter.js. Exercise its own rules.
+require('./safari-blocker.cjs');

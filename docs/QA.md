@@ -47,3 +47,13 @@ A compilação Debug tem **Mais opções → Diagnóstico de login**. Abrir o pa
 5. Se necessário, compare com a navegação normal no Safari do mesmo aparelho. O Safari usa outra sessão. Se só o Safari funcionar, a limitação pode ser da WebView. Se só a janela de teste funcionar, a diferença pode ser a rota inicial, a ausência do script ou o suporte a janelas secundárias. Nenhum desses resultados, sozinho, prova uma causa.
 
 A Apple exige associação do domínio para [chaves de acesso em WKWebView](https://developer.apple.com/documentation/authenticationservices/supporting-passkeys). A [associação](https://developer.apple.com/documentation/xcode/supporting-associated-domains) depende também do operador do domínio. O painel não altera esse requisito. O teste WebKit usa uma tela genérica local e não reproduz o serviço de autenticação da Meta.
+
+## Modo Safari e chaves de acesso
+
+No macOS, `swift test` também compila as regras com `WKContentRuleListStore`. A suíte do Playwright verifica exemplos de URL e aplica só os seletores das regras a páginas sintéticas. A validação final da extensão e do seletor de credenciais exige um iPhone.
+
+1. Instale os dois alvos a partir do esquema **Intervalo**. Abra **Mais opções → Modo Safari** e confira o estado do filtro. Ative **Intervalo** em **Ajustes → Apps → Safari → Extensões** (iOS 17 sem a etapa **Apps**). Confirme que o estado se atualiza ao voltar. O status indica que o sistema habilitou a extensão, sem garantir o bloqueio em cada página.
+2. Escolha **Abrir página de login**. Verifique se a barra do Safari exibe o site do Instagram. Se o serviço pedir uma chave de acesso, observe se aparece o seletor do iOS. Cancele se não tiver uma credencial válida. Não fotografe nem compartilhe QR, números, senhas ou telas de autenticação.
+3. Registre separadamente se o seletor foi exibido, se o Instagram ofereceu outro método, se a verificação foi aceita e se o Direct abriu autenticado. O seletor ou o QR por si só não confirma login. Não repita um fluxo em loop nem aprove solicitações sem correspondência.
+4. Se entrou, visite o Direct na mesma janela e confira um Story, uma publicação e uma conversa. Feche a janela e verifique **Abrir conversas**. Registre se a sessão persistiu. A janela principal não deve importar essa sessão. Confirme que **Apagar sessão local** deixa claro seu alcance.
+5. Com a extensão ativa, compare a aba de Reels e o carregamento de `/reels/` no Modo Safari e no app Safari. Verifique se um link para Reel individual em uma conversa continua disponível. Confira separadamente as transições internas sem recarga e o avanço após abrir um vídeo individual. Essas situações têm cobertura limitada. Desative o filtro no mesmo ajuste se desejar restaurar o comportamento anterior.

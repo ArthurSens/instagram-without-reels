@@ -1,0 +1,72 @@
+[
+  {
+    "trigger": {
+      "url-filter": "^https://(www\\.)?instagram\\.com/reels/?([?#].*)?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https://m\\.instagram\\.com/reels/?([?#].*)?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https://(www\\.)?instagram\\.com/",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "css-display-none",
+      "selector": "a:is([href='/reels'],[href='/reels/'],[href^='/reels?'],[href^='/reels/?']), :is(nav,[role='navigation'],[role='tablist']) :is(button,[role='button'],[role='tab']):is([aria-label='Reels' i],:has(svg[aria-label='Reels' i]))"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https://m\\.instagram\\.com/",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "css-display-none",
+      "selector": "a:is([href='/reels'],[href='/reels/'],[href^='/reels?'],[href^='/reels/?']), :is(nav,[role='navigation'],[role='tablist']) :is(button,[role='button'],[role='tab']):is([aria-label='Reels' i],:has(svg[aria-label='Reels' i]))"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https://(www\\.)?instagram\\.com/([?#].*)?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "css-display-none",
+      "selector": "article:not([role='dialog'] *,[role='log'] *,[role='grid'] *):has(a:is([href^='/reel/'],[href^='/reels/'],[href^='https://www.instagram.com/reel/'],[href^='https://instagram.com/reel/'],[href^='https://m.instagram.com/reel/']) time):not(:has(a[href*='/p/']))"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https://m\\.instagram\\.com/([?#].*)?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "css-display-none",
+      "selector": "article:not([role='dialog'] *,[role='log'] *,[role='grid'] *):has(a:is([href^='/reel/'],[href^='/reels/'],[href^='https://www.instagram.com/reel/'],[href^='https://instagram.com/reel/'],[href^='https://m.instagram.com/reel/']) time):not(:has(a[href*='/p/']))"
+    }
+  }
+]

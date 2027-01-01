@@ -9,16 +9,31 @@ Em um Mac com Xcode 15 ou superior, abra o projeto e escolha o esquema **Interva
 ```sh
 git clone https://github.com/ArthurSens/instagram-without-reels.git
 cd instagram-without-reels
+git switch ios/safari-mode
 open Intervalo.xcodeproj
 ```
 
 1. Para testar no simulador, selecione um iPhone no Xcode e pressione **⌘R**.
-2. Para instalar no aparelho, selecione o alvo **Intervalo → Signing & Capabilities**. Escolha seu **Team** e troque `dev.intervalo.social` por um identificador exclusivo. Se o iPhone solicitar, habilite o Modo de Desenvolvedor.
+2. Para instalar no aparelho, selecione o **projeto** Intervalo no Xcode e abra **Build Settings → All**. Defina `INTERVALO_BUNDLE_ID` com seu identificador exclusivo. Se já instalou o app, mantenha o identificador usado antes. Em **Signing & Capabilities**, escolha o mesmo **Team** nos alvos **Intervalo** e **SafariBlocker**. Confira se o identificador da extensão é o do app com o sufixo `.Reels`. Se o iPhone solicitar, habilite o Modo de Desenvolvedor.
 3. Selecione o iPhone como destino e pressione **⌘R**. Entre pelo formulário do Instagram. O login via Facebook pode exigir navegação entre domínios que o app bloqueia.
 
-O projeto usa um pacote Swift local. Não há servidor ou chave de API para configurar. O app não modifica a instalação oficial do Instagram. Links abertos em outros aplicativos ficam fora do filtro.
+O projeto usa um pacote Swift local. Não há servidor ou chave de API para configurar. O app não modifica a instalação oficial do Instagram.
 
-## Usar
+## Se o login pedir uma chave de acesso
+
+O site pode pedir uma chave de acesso que a janela principal não consegue usar. A Apple exige [domínios associados para passkeys em WKWebView](https://developer.apple.com/documentation/authenticationservices/supporting-passkeys). O Intervalo não tem essa associação com o Instagram.
+
+1. Abra **Mais opções → Modo Safari → Abrir página de login**. Essa opção experimental usa a [janela do Safari](https://developer.apple.com/documentation/safariservices/sfsafariviewcontroller) dentro do app. Confira o domínio antes de entrar. O Intervalo não recebe a chave, os códigos nem a sessão dessa janela.
+2. Se o iOS mostrar um QR, só use um aparelho próximo que já tenha a chave da conta. Se não houver chave disponível, cancele o seletor e veja se o Instagram oferece um método que você já configurou. Jamais aprove um número sem conferir se ele coincide com o da tentativa em curso.
+3. Se entrar, continue no próprio site nessa janela. Para voltar em outro momento, use **Modo Safari → Abrir conversas**. Pode ser necessário entrar de novo. A janela principal continua com sua própria sessão. Para sair do Modo Safari, encerre a sessão no próprio Instagram. **Apagar sessão local** só limpa a janela principal.
+
+### Filtro opcional no Modo Safari
+
+Ative **Intervalo** em **Ajustes → Apps → Safari → Extensões** (no iOS 17, **Ajustes → Safari → Extensões**). Confira o estado no Modo Safari. Quando ativado, o [bloqueador](SafariBlocker/blockerList.json) também se aplica ao Instagram aberto no app Safari. Para desativá-lo, volte ao mesmo ajuste.
+
+Esse filtro usa regras de URL e CSS. Ele bloqueia o carregamento direto da página `/reels/` e oculta atalhos e alguns cartões de Reels. Não injeta o script da janela principal, não transfere cookies e não acompanha a navegação. Ele preserva links para vídeos individuais recebidos no Direct. A rolagem de outros vídeos após abrir um link e as mudanças de página sem recarregamento podem passar pelo filtro. O visualizador de vídeo único descrito abaixo só existe na janela principal.
+
+## Usar a janela principal
 
 - A casa abre o início, onde ficam os Stories. Os balões voltam às conversas.
 - Em **Mais opções** ficam a busca, a recarga e a ação de apagar a sessão local. Apagar a sessão descarta também o histórico dessa janela.

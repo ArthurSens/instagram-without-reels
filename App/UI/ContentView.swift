@@ -6,6 +6,7 @@ struct ContentView: View {
     @StateObject private var model = BrowserModel()
     @State private var confirmExternalLink = false
     @State private var confirmClearSession = false
+    @State private var showSafariMode = false
     #if DEBUG
     @State private var showLoginDiagnostics = false
     #endif
@@ -31,6 +32,9 @@ struct ContentView: View {
         }
         .sheet(item: $model.sharedReel) { reel in
             SharedReelSheet(reel: reel)
+        }
+        .fullScreenCover(isPresented: $showSafariMode) {
+            SafariModeView(accent: Self.accent)
         }
         #if DEBUG
         .fullScreenCover(isPresented: $showLoginDiagnostics) {
@@ -93,6 +97,10 @@ struct ContentView: View {
                 Button(action: model.reload) {
                     Label("Recarregar", systemImage: "arrow.clockwise")
                 }
+                Button { showSafariMode = true } label: {
+                    Label("Modo Safari", systemImage: "safari")
+                }
+                .accessibilityIdentifier("browser.safari")
                 #if DEBUG
                 Button { showLoginDiagnostics = true } label: {
                     Label("Diagnóstico de login", systemImage: "stethoscope")
@@ -114,7 +122,7 @@ struct ContentView: View {
                 Button("Apagar sessão", role: .destructive) { model.clearSession() }
                 Button("Cancelar", role: .cancel) {}
             } message: {
-                Text("Você vai sair da conta neste app e apagar os dados do site salvos no Intervalo. Sua conta e suas conversas continuarão no Instagram.")
+                Text("Você vai sair da conta e apagar os dados do site na janela principal. Sua conta, suas conversas e a sessão do Modo Safari não serão afetadas.")
             }
         }
         .padding(.horizontal, 6)
