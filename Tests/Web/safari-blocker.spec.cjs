@@ -10,7 +10,7 @@ function matching(url, type) {
     action.type === type && new RegExp(trigger['url-filter'], 'i').test(url));
 }
 
-test('Safari blocker scope: only Instagram documents and the Reels landing route', () => {
+test('Safari blocker scope: block Reel browsing routes and allow individual shared posts', () => {
   for (const { trigger, action } of rules) {
     expect(trigger['resource-type']).toEqual(['document']);
     expect(['block', 'css-display-none']).toContain(action.type);
@@ -19,14 +19,18 @@ test('Safari blocker scope: only Instagram documents and the Reels landing route
 
   for (const host of ['instagram.com', 'www.instagram.com', 'm.instagram.com']) {
     const base = 'https://' + host;
-    for (const path of ['/reels', '/reels/', '/reels/?hl=pt', '/reels?hl=en#tab']) {
+    for (const path of [
+      '/reels', '/reels/', '/reels/?hl=pt', '/reels?hl=en#tab',
+      '/explore/reels/', '/explore/reels/?hl=pt', '/reels/audio/123/', '/reels/audio/123/?hl=pt'
+    ]) {
       expect(matching(base + path, 'block'), base + path).not.toHaveLength(0);
     }
     for (const path of [
       '/', '/?hl=pt', '/accounts/login/?next=%2Freels%2F', '/challenge/123/',
       '/accounts/login/two_factor/', '/direct/inbox/', '/direct/t/42/',
       '/accounts/activity/', '/notifications/', '/stories/ana/1/', '/p/42/',
-      '/reel/ID/', '/reels/ID/', '/ana/', '/reels_fan/'
+      '/reel/ID/', '/reels/ID/', '/reels/ID/?igsh=abc', '/reel/ID/?hl=pt',
+      '/ana/', '/reels_fan/', '/explore/', '/explore/search/', '/explore/reels_fan/'
     ]) {
       expect(matching(base + path, 'block'), base + path).toHaveLength(0);
     }
@@ -37,7 +41,7 @@ test('Safari blocker scope: only Instagram documents and the Reels landing route
     'https://example.org', 'https://www.instagram.com.example.org',
     'https://evilinstagram.com', 'https://wwwXinstagramXcom', 'http://instagram.com'
   ]) {
-    for (const path of ['/', '/reels/', '/reels/?hl=en']) {
+    for (const path of ['/', '/reels/', '/reels/?hl=en', '/explore/reels/', '/reels/audio/123/']) {
       expect(matching(base + path, 'block'), base + path).toHaveLength(0);
       expect(matching(base + path, 'css-display-none'), base + path).toHaveLength(0);
     }
@@ -47,9 +51,13 @@ test('Safari blocker scope: only Instagram documents and the Reels landing route
 // These offline fixtures exercise the CSS selectors against HTML only.
 // Safari's own Smart App Banner lives outside the document and is not tested.
 async function render(page, path, body) {
+  await page.setContent('<main>' + body + '</main>');
+  await applySelectors(page, path);
+}
+
+async function applySelectors(page, path) {
   const selectors = matching(origin + path, 'css-display-none').map(rule => rule.action.selector);
   expect(selectors, path).not.toHaveLength(0);
-  await page.setContent('<main>' + body + '</main>');
   await page.evaluate(list => {
     for (const selector of list) document.querySelectorAll(selector); // Reject invalid selectors.
   }, selectors);
@@ -291,4 +299,125 @@ test('the five-item shortcut row only hides an unlabeled icon between Search and
   // The site sometimes places a different action in the same slot.
   await center.evaluate(button => button.setAttribute('aria-label', 'Criar'));
   await expect(page.getByRole('button', { name: 'Criar' })).toBeVisible();
+});
+
+test('profile and Explore hide Reel tabs without losing posts, search or Stories', async ({ page }) => {
+  for (const suffix of ['', '?hl=pt']) {
+    await render(page, '/ana/', `
+      <header>
+        <a class="reels" href="/ana/reels/${suffix}">Reels</a>
+        <a id="story" href="/stories/ana/1/">Story</a>
+      </header>
+      <a class="reels" role="tab" href="/ana/reels/${suffix}">Reels</a>
+      <a id="posts" role="tab" href="/ana/">Publicações</a>
+      <nav>
+        <a class="reels" href="/explore/reels/${suffix}">Clipes</a>
+        <a id="search" href="/explore/search/">Pesquisa</a>
+      </nav>
+    `);
+    await expect(page.locator('.reels')).toHaveCount(3);
+    await expect(page.locator('.reels:visible')).toHaveCount(0);
+    for (const id of ['posts', 'search', 'story']) {
+      await expect(page.locator('#' + id)).toBeVisible();
+    }
+  }
+});
+
+test('Explore and profile grids hide Reel previews, keeping normal photo and video posts', async ({ page }) => {
+  for (const role of ['grid', 'gridcell']) {
+    await render(page, role === 'grid' ? '/explore/' : '/ana/', `
+      <section role="${role}">
+        <a href="/reel/ID/"><img width="60" height="60" alt="Reel"></a>
+        <a href="/reels/ID/"><video width="60" height="60"></video></a>
+        <a href="/ana/reel/ID/"><span><img width="60" height="60" alt="Reel"></span></a>
+        <a href="/p/PHOTO/"><img width="60" height="60" alt="Foto"></a>
+        <a href="/p/POST/"><video width="60" height="60"></video></a>
+      </section>
+    `);
+    await expect(page.locator('section a:visible')).toHaveCount(2);
+    await expect(page.locator('a[href="/p/PHOTO/"] img')).toBeVisible();
+    await expect(page.locator('a[href="/p/POST/"] video')).toBeVisible();
+  }
+});
+
+test('thumbnails in Direct and notifications remain visible, including a nested message grid', async ({ page }) => {
+  await render(page, '/direct/t/42/', `
+    <div role="log">
+      <div role="grid"><div role="gridcell">
+        <a href="/reel/ID/"><img width="60" height="60" alt="Recebido"></a>
+        <a href="/reels/ID/"><video width="60" height="60"></video></a>
+      </div></div>
+    </div>
+  `);
+  await expect(page.locator('[role=log] a:visible')).toHaveCount(2);
+  await expect(page.locator('[role=log] img')).toBeVisible();
+  await expect(page.locator('[role=log] video')).toBeVisible();
+
+  await render(page, '/accounts/activity/', `
+    <ul><li><a href="/reel/ID/"><img width="60" height="60" alt="Clipe">Nova curtida</a></li></ul>
+  `);
+  await expect(page.getByRole('link', { name: /Nova curtida/ })).toBeVisible();
+  await expect(page.locator('li img')).toBeVisible();
+});
+
+test('a feed mounted after Direct uses the original document stylesheet', async ({ page }) => {
+  await render(page, '/direct/inbox/', `
+    <button id="home">Início</button>
+    <article id="outside"><a href="/reel/ID/"><time>Hoje</time></a>Mensagem</article>
+  `);
+  // Simulate an in-document transition. Do not reinstall the rules for "/".
+  await page.evaluate(() => {
+    document.querySelector('#home').onclick = () => {
+      const feed = document.createElement('div');
+      feed.setAttribute('role', 'feed');
+      feed.innerHTML = `
+        <article id="clip"><a href="/reel/ID/"><time>Hoje</time></a>Reel</article>
+        <article id="photo"><a href="/p/ID/"><time>Hoje</time></a>Foto</article>
+      `;
+      document.querySelector('main').append(feed);
+    };
+  });
+  await page.locator('#home').click();
+  await expect(page.locator('#clip')).toHaveCount(1);
+  await expect(page.locator('#clip')).toBeHidden();
+  await expect(page.locator('#photo')).toBeVisible();
+  await expect(page.locator('#outside a')).toBeVisible();
+});
+
+test.describe('mobile hit testing', () => {
+  test.use({ hasTouch: true });
+
+  test('tapping the old Reels position does not trigger its handler after filtering', async ({ page }) => {
+    await page.setContent(`
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <style>
+        nav { position: fixed; bottom: 0; inset-inline: 0; display: flex; height: 56px; }
+        button { flex: 1; }
+      </style>
+      <nav>
+        <button>Pesquisar</button>
+        <button id="reel"><svg aria-label="Reels" width="24" height="24"></svg></button>
+        <button>Direct</button>
+      </nav>
+    `);
+    const button = page.locator('#reel');
+    await button.evaluate(node => {
+      node.dataset.activations = '0';
+      node.addEventListener('click', () => node.dataset.activations++);
+      document.body.dataset.clicks = '0';
+      document.addEventListener('click', () => document.body.dataset.clicks++);
+    });
+    const box = await button.boundingBox();
+    expect(box).not.toBeNull();
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.click(x, y);
+    await expect(button).toHaveAttribute('data-activations', '1');
+
+    await applySelectors(page, '/');
+    await expect(button).toBeHidden();
+    await page.touchscreen.tap(x, y);
+    await expect(page.locator('body')).toHaveAttribute('data-clicks', '2');
+    await expect(button).toHaveAttribute('data-activations', '1');
+  });
 });

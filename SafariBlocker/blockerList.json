@@ -1,7 +1,7 @@
 [
   {
     "trigger": {
-      "url-filter": "^https://(www\\.)?instagram\\.com/reels/?([?#].*)?$",
+      "url-filter": "^https://(www\\.)?instagram\\.com/(explore/)?reels/?([?#].*)?$",
       "resource-type": [
         "document"
       ]
@@ -12,7 +12,7 @@
   },
   {
     "trigger": {
-      "url-filter": "^https://m\\.instagram\\.com/reels/?([?#].*)?$",
+      "url-filter": "^https://m\\.instagram\\.com/(explore/)?reels/?([?#].*)?$",
       "resource-type": [
         "document"
       ]
@@ -115,6 +115,52 @@
     "action": {
       "type": "css-display-none",
       "selector": ":nth-child(2):is(:is([href^='/explore'],[aria-label='Pesquisar' i],[aria-label='Buscar' i],[aria-label='Search' i]),:has(:is([href^='/explore'],[aria-label='Pesquisar' i],[aria-label='Buscar' i],[aria-label='Search' i]))) + :nth-child(3):nth-last-child(3):has(svg):is(:has(+ :is([href^='/direct/'],[aria-label='Direct' i],[aria-label='Mensagens' i],[aria-label='Messages' i],[aria-label='Messenger' i])),:has(+ * :is([href^='/direct/'],[aria-label='Direct' i],[aria-label='Mensagens' i],[aria-label='Messages' i],[aria-label='Messenger' i]))):is(:is([href^='/reel/' i],[href^='/reels/' i],[href='/reels' i],[aria-label='Reels' i],[title='Reels' i]),:has(:is([href^='/reel/' i],[href^='/reels/' i],[href='/reels' i],[aria-label='Reels' i],[title='Reels' i])),:not([href],[aria-label],[title],:has([href],[aria-label],[title],img,input,textarea))):not(:is(article,form,[role='log'],[role='dialog'],[role='grid'],[role='feed'],[role='alert'],[aria-live]) *)"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https://(www\\.)?instagram\\.com/reels/audio/[0-9]+/?([?#].*)?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https://(www\\.)?instagram\\.com/",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "css-display-none",
+      "selector": ":is(header,nav,[role='navigation'],[role='tablist']) a:is([href^='/']:not([href^='//']),[href^='https://instagram.com/' i],[href^='https://www.instagram.com/' i],[href^='https://m.instagram.com/' i]):is([href$='/reels' i],[href$='/reels/' i],[href*='/reels/?' i],[href*='/reels?' i],[href*='/reels/#' i],[href*='/reels#' i]):not(:is([role='log'],[role='dialog'],[role='alert'],[role='status'],[aria-live],form) *), a[role='tab']:is([href^='/']:not([href^='//']),[href^='https://instagram.com/' i],[href^='https://www.instagram.com/' i],[href^='https://m.instagram.com/' i]):is([href$='/reels' i],[href$='/reels/' i],[href*='/reels/?' i],[href*='/reels?' i],[href*='/reels/#' i],[href*='/reels#' i]):not(:is([role='log'],[role='dialog'],[role='alert'],[role='status'],[aria-live],form) *), :is([role='grid'],[role='gridcell']) a:is([href^='/']:not([href^='//']),[href^='https://instagram.com/' i],[href^='https://www.instagram.com/' i],[href^='https://m.instagram.com/' i]):is([href*='/reel/' i],[href*='/reels/' i]):not([href*='?next='],[href*='?url='],[href^='/direct/' i],[href^='/stories/' i]):has(img,video):not(:is([role='log'],[role='dialog'],[role='alert'],[role='status'],[aria-live],form) *), [role='feed'] article:has(a:is([href^='/']:not([href^='//']),[href^='https://instagram.com/' i],[href^='https://www.instagram.com/' i],[href^='https://m.instagram.com/' i]):is([href*='/reel/' i],[href*='/reels/' i]):not([href*='?next='],[href*='?url='],[href^='/direct/' i],[href^='/stories/' i]) time):not(:has(a[href*='/p/'])):not(:is([role='log'],[role='dialog'],[role='alert'],[role='status'],[aria-live],form) *)"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https://m\\.instagram\\.com/reels/audio/[0-9]+/?([?#].*)?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https://m\\.instagram\\.com/",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "css-display-none",
+      "selector": ":is(header,nav,[role='navigation'],[role='tablist']) a:is([href^='/']:not([href^='//']),[href^='https://instagram.com/' i],[href^='https://www.instagram.com/' i],[href^='https://m.instagram.com/' i]):is([href$='/reels' i],[href$='/reels/' i],[href*='/reels/?' i],[href*='/reels?' i],[href*='/reels/#' i],[href*='/reels#' i]):not(:is([role='log'],[role='dialog'],[role='alert'],[role='status'],[aria-live],form) *), a[role='tab']:is([href^='/']:not([href^='//']),[href^='https://instagram.com/' i],[href^='https://www.instagram.com/' i],[href^='https://m.instagram.com/' i]):is([href$='/reels' i],[href$='/reels/' i],[href*='/reels/?' i],[href*='/reels?' i],[href*='/reels/#' i],[href*='/reels#' i]):not(:is([role='log'],[role='dialog'],[role='alert'],[role='status'],[aria-live],form) *), :is([role='grid'],[role='gridcell']) a:is([href^='/']:not([href^='//']),[href^='https://instagram.com/' i],[href^='https://www.instagram.com/' i],[href^='https://m.instagram.com/' i]):is([href*='/reel/' i],[href*='/reels/' i]):not([href*='?next='],[href*='?url='],[href^='/direct/' i],[href^='/stories/' i]):has(img,video):not(:is([role='log'],[role='dialog'],[role='alert'],[role='status'],[aria-live],form) *), [role='feed'] article:has(a:is([href^='/']:not([href^='//']),[href^='https://instagram.com/' i],[href^='https://www.instagram.com/' i],[href^='https://m.instagram.com/' i]):is([href*='/reel/' i],[href*='/reels/' i]):not([href*='?next='],[href*='?url='],[href^='/direct/' i],[href^='/stories/' i]) time):not(:has(a[href*='/p/'])):not(:is([role='log'],[role='dialog'],[role='alert'],[role='status'],[aria-live],form) *)"
     }
   }
 ]

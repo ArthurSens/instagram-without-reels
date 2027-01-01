@@ -19,8 +19,10 @@ O [workflow do GitHub](../.github/workflows/checks.yml) confere o pacote da exte
 Use uma conta de teste. Não publique conversas, identificadores, URLs com parâmetros, senhas, cookies, códigos ou imagens da autenticação.
 
 - [ ] Instale sobre a versão anterior com o mesmo identificador e equipe. Confira se a sessão foi preservada na atualização. Caso o Instagram exija login, use o formulário oficial e confirme a verificação no aparelho.
-- [ ] Confira o estado da extensão. Com ela ativa, abra o Intervalo e confirme a entrada direta em Conversas. Com ela desativada, confira os atalhos e a instrução de ativação. Volte aos Ajustes, reative e reabra a página.
+- [ ] No Intervalo, verifique a versão e o número da compilação abaixo dos atalhos ou das instruções. A compilação deste teste é **0.2.1 (3)**.
+- [ ] Com a extensão desativada, inicie o app. Confirme que não há atalho que abra uma nova janela sem filtro. Confira a instrução de ativação e, quando disponível, o botão **Abrir ajustes da extensão**. Ative a extensão e volte. Confirme que o Direct abre uma vez. Se a verificação falhar, confira a permissão de bloqueio para o site e use **Verificar novamente**.
 - [ ] Na barra inferior, confira Início, Buscar, Direct e Perfil. O atalho de Reels deve estar oculto. Teste a área entre Buscar e Direct para detectar um botão invisível ainda clicável. Troque de página, volte e repita.
+- [ ] Vá do Direct ao feed, ao Explorar e a um perfil. Confira se há atalhos de Reels em abas ou miniaturas. Teste a busca e os posts comuns no mesmo fluxo. Anote a superfície de qualquer atalho restante, sem registrar conteúdo pessoal.
 - [ ] Confira uma pesquisa, uma foto, um Story, a lista de notificações e uma conversa. Verifique se o campo de mensagem funciona e um Reel recebido continua acessível. Não envie mensagens sem autorização.
 - [ ] Se a faixa nativa do Instagram aparecer, toque no × ao lado de Abrir. Registre se volta após fechar e abrir o site. O controle superior esquerdo fecha a janela e deve usar o estilo Concluído. O ícone varia com a versão do iOS.
 - [ ] Com uma conversa aberta, coloque o app em segundo plano e volte. Confirme que a conversa permanece aberta. Feche a janela do Safari, confira os atalhos e abra Conversas novamente. Registre se exigiu login.
