@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v6
       - run: swift test
   iphone:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v6
@@ -31,7 +31,14 @@ jobs:
           xcodebuild -project Intervalo.xcodeproj -scheme Intervalo \
             -configuration Debug -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/Intervalo" CODE_SIGNING_ALLOWED=NO build
-          test -s "$RUNNER_TEMP/Intervalo/Build/Products/Debug-iphonesimulator/Intervalo.app/Filter.js"
+          app="$RUNNER_TEMP/Intervalo/Build/Products/Debug-iphonesimulator/Intervalo.app"
+          blocker="$app/PlugIns/SafariBlocker.appex"
+          test -s "$app/Filter.js"
+          test -s "$blocker/SafariBlocker"
+          cmp SafariBlocker/blockerList.json "$blocker/blockerList.json"
+          app_id=$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")
+          test "$(plutil -extract CFBundleIdentifier raw "$blocker/Info.plist")" = "$app_id.Reels"
+          test "$(plutil -extract NSExtension.NSExtensionPointIdentifier raw "$blocker/Info.plist")" = "com.apple.Safari.content-blocker"
       - name: Launch Intervalo on an iPhone simulator
         run: |
           device=$(xcrun simctl list devices available -j | python3 -c '
