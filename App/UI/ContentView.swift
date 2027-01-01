@@ -34,13 +34,23 @@ struct ShortcutsView: View {
 
                             filterStatus
 
-                            VStack(spacing: 10) {
-                                shortcut("Conversas", icon: "bubble.left.and.bubble.right.fill",
-                                         destination: .inbox, id: "safari.inbox", primary: true)
-                                shortcut("Feed e Stories", icon: "house",
-                                         destination: .home, id: "safari.home")
-                                shortcut("Entrar", icon: "person.crop.circle",
-                                         destination: .login, id: "safari.login")
+                            if launcher.filter.canOpenSafari {
+                                VStack(spacing: 10) {
+                                    shortcut("Conversas", icon: "bubble.left.and.bubble.right.fill",
+                                             destination: .inbox, id: "safari.inbox", primary: true)
+                                    shortcut("Feed e Stories", icon: "house",
+                                             destination: .home, id: "safari.home")
+                                    shortcut("Entrar", icon: "person.crop.circle",
+                                             destination: .login, id: "safari.login")
+                                }
+                            }
+
+                            if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
+                               let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String {
+                                Text("Intervalo \(version) (\(build))")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .accessibilityIdentifier("intervalo.version")
                             }
                         }
                         .frame(maxWidth: 460, alignment: .leading)
@@ -112,7 +122,7 @@ struct ShortcutsView: View {
                 case .updating:
                     ProgressView("Atualizando filtro de Reels…")
                 case .enabled:
-                    Label("Filtro de Reels ativo", systemImage: "checkmark.shield.fill")
+                    Label("Extensão ativa e regras carregadas", systemImage: "checkmark.shield.fill")
                 case .disabled:
                     Label("Filtro de Reels desativado", systemImage: "shield.slash")
                 case .unknown:
@@ -126,19 +136,29 @@ struct ShortcutsView: View {
             .accessibilityIdentifier("safari.filter")
 
             if launcher.filter == .disabled || launcher.filter == .unknown || launcher.filter == .updateFailed {
-                if #available(iOS 18, *) {
-                    Text("Abra Ajustes → Apps → Safari → Extensões e confira se Intervalo está ativado.")
-                } else {
-                    Text("Abra Ajustes → Safari → Extensões e confira se Intervalo está ativado.")
+                Text("O Intervalo aguarda o filtro de Reels antes de abrir o Instagram.")
+                #if compiler(>=6.2.3)
+                if #available(iOS 26.2, *) {
+                    Button("Abrir ajustes da extensão", action: launcher.showExtensionSettings)
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                        .accessibilityIdentifier("safari.settings")
+                    if launcher.settingsFailed {
+                        Text("O iOS não conseguiu abrir o ajuste. Siga o caminho abaixo.")
+                    }
                 }
-                Text("Você pode continuar pelos atalhos, mas poderá ver Reels.")
-            } else if launcher.filter == .enabled {
-                Text("O filtro também vale para o Instagram no app Safari. Alguns Reels ainda podem aparecer.")
-            }
-            if launcher.filter == .unknown || launcher.filter == .updateFailed {
-                Button("Tentar novamente", action: launcher.refreshFilter)
+                #endif
+                if #available(iOS 18, *) {
+                    Text("Em Ajustes → Apps → Safari → Extensões, ative Intervalo e volte ao app.")
+                } else {
+                    Text("Em Ajustes → Safari → Extensões, ative Intervalo e volte ao app.")
+                }
+                Button("Verificar novamente", action: launcher.refreshFilter)
                     .font(.body.weight(.medium))
                     .frame(minHeight: 44)
+                    .accessibilityIdentifier("safari.recheck")
+            } else if launcher.filter == .enabled {
+                Text("O filtro também vale no Safari. Se a aba Reels aparecer, confira se os bloqueadores de conteúdo estão permitidos em instagram.com.")
             }
         }
         .font(.footnote)

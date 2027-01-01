@@ -27,11 +27,21 @@ private final class ShortcutHost: UIHostingController<ShortcutsView> {
 
 @MainActor
 final class SafariLauncher: ObservableObject {
-    enum FilterStatus { case checking, updating, enabled, disabled, unknown, updateFailed }
-
     @Published private(set) var filter = FilterStatus.checking
     @Published private(set) var shortcutsReady = false
     @Published var presentationFailed = false
+    @Published var settingsFailed = false
+    private var blockerID: String? { Bundle.main.bundleIdentifier.map { $0 + ".Reels" } }
+
+    #if compiler(>=6.2.3)
+    @available(iOS 26.2, *)
+    func showExtensionSettings() {
+        guard active, let id = blockerID else { settingsFailed = true; return }
+        SFSafariSettings.openExtensionsSettings(forIdentifiers: [id]) { [weak self] error in
+            self?.settingsFailed = error != nil
+        }
+    }
+    #endif
 
     private weak var host: UIViewController?
     private var active = false
@@ -54,16 +64,17 @@ final class SafariLauncher: ObservableObject {
     // Either event can arrive first. Dismissal and foregrounding must never
     // trigger a second automatic presentation.
     private func openInitialDestinationIfReady() {
-        guard active, host != nil, filter != .checking, filter != .updating,
-              let destination = launch.takeInitialDestination() else { return }
-        guard filter == .enabled else {
+        guard active, host != nil, filter != .checking, filter != .updating else { return }
+        guard filter.canOpenSafari else {
             shortcutsReady = true
             return
         }
+        guard let destination = launch.takeInitialDestination(when: filter) else { return }
         open(destination, animated: false)
     }
 
     func open(_ destination: SafariDestination, animated: Bool = true) {
+        guard filter.canOpenSafari else { return }
         guard active, let host, host.viewIfLoaded?.window != nil,
               !host.isBeingDismissed, host.presentedViewController == nil else {
             if !shortcutsReady {
@@ -85,8 +96,7 @@ final class SafariLauncher: ObservableObject {
         timeout?.cancel()
         filter = .checking
 
-        // SafariServices can take an unbounded time to reply. Offer the manual
-        // shortcuts after four seconds and ignore a late result.
+        // Offer a retry after four seconds and ignore a late result.
         timeout = Task { [weak self] in
             do { try await Task.sleep(for: .seconds(4)) } catch { return }
             guard let self, !Task.isCancelled else { return }
@@ -103,7 +113,7 @@ final class SafariLauncher: ObservableObject {
     }
 
     private func finish(_ status: FilterStatus) {
-        if status == .updateFailed {
+        if status == .disabled || status == .updateFailed {
             rulesUpdate?.cancel()
             rulesUpdate = nil
         }
@@ -112,8 +122,7 @@ final class SafariLauncher: ObservableObject {
     }
 
     private func checkFilter() async -> FilterStatus {
-        guard let appID = Bundle.main.bundleIdentifier else { return .unknown }
-        let identifier = appID + ".Reels"
+        guard let identifier = blockerID else { return .unknown }
         do {
             let state = try await SFContentBlockerManager.stateOfContentBlocker(withIdentifier: identifier)
             guard !Task.isCancelled else { return .unknown }
